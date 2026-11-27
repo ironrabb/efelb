@@ -1,0 +1,10 @@
+<%- include('includes/header') %>
+<main class="container narrow">
+  <form class="card form" method="POST" action="/admin/login">
+    <h1>Admin login</h1>
+    <label>Nick <input name="memberNick" required maxlength="40" autocomplete="username" /></label>
+    <label>Password <input name="memberPassword" type="password" required autocomplete="current-password" /></label>
+    <button class="button" type="submit">Login</button>
+  </form>
+</main>
+<%- include('includes/footer') %>

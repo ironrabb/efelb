@@ -1,75 +1,73 @@
-# Avto.uz backend
+# Bloom Market
 
-Express, TypeScript va MongoDB/Mongoose asosidagi avtomobil e’lonlari platformasi. Xaridor/sotuvchi frontend React + TypeScript, admin sahifalari esa EJS orqali serverda render qilinadi.
+Gul marketplace: ko'p sotuvchi (florist) o'z gullarini joylaydi, admin tekshiradi, xaridorlar ko'radi, sevimlilarga qo'shadi va floristga qo'ng'iroq qiladi. Kod Burak (backend) va Burak-react (frontend) standartlari asosida yozilgan. Interfeys tili: English / 한국어.
 
-## Talablar va ishga tushirish
-
-- Node.js 20 yoki undan yangi versiya
-- MongoDB 6 yoki undan yangi versiya
-
-Backend va frontend alohida dependency to‘plamlariga ega. Ikkala katalog uchun ham `npm install` bajaring. `.env.example` faylidan `.env` nusxa oling va `JWT_SECRET` hamda `SESSION_SECRET` qiymatlarini uzun, tasodifiy maxfiy qiymatlar bilan almashtiring. `MONGO_URI` ishlaydigan MongoDB manzilini ko‘rsatishi kerak.
+## Ishga tushirish
 
 ```bash
-# Terminal 1 — backend
+# Terminal 1 — backend (http://localhost:3003, admin: /admin)
+cd backend
 npm install
-npm run dev
+npm run start:dev
 ```
 
 ```bash
-# Terminal 2 — React frontend
+# Terminal 2 — frontend (http://localhost:3001)
 cd frontend
-npm install
-npm run dev
+yarn install
+yarn start
 ```
 
-Vite `http://localhost:5173` dagi `/api` so‘rovlarini `http://localhost:3000` backend’iga yo‘naltiradi. Ishlab chiqarishda frontend build’ini `frontend/dist` ichiga yarating; Express shu papka mavjud bo‘lsa, React sahifasini va statik fayllarni o‘sha server orqali tarqatadi.
+`backend/.env.example` dan `backend/.env` yarating: `MONGO_URL`, `SECRET_TOKEN`, `SESSION_SECRET`. Birinchi admin `/admin/signup` orqali yaratiladi (admin mavjud bo'lsa, bu sahifa yopiladi).
 
-Ikkala qismini build qilish: root papkada `npm run build:all`. Faqat backend: `npm run build`; ishlab turgan backend: `npm start`.
+Demo ma'lumot: `cd backend && npm run seed` — 10 ta foydalanuvchi (6 florist, 4 xaridor) , 64 ta gul (har bir kolleksiyada 8 ta) va 28 ta o'tgan buyurtma (bosh sahifadagi "Active users" top 5 uchun) qo'shadi. Hammasining paroli `bloom1234`. Qayta ishga tushirilsa takrorlamaydi. Rasmlar `backend/seed/images` va profil rasmlari `backend/seed/avatars` (Unsplash License, mualliflar `backend/seed/photos.txt` da).
 
-## Tuzilma
+Production: `cd frontend && yarn build`, keyin `cd backend && npm run build && npm start` — backend `frontend/build`ni o'zi tarqatadi.
 
-- `src/routes/` — endpointlarni controllerlarga bog‘laydi.
-- `src/controllers/` — HTTP so‘rov/javob va tilga mos xatolarni boshqaradi.
-- `src/models/*.service.ts` — Mongoose orqali biznes amallari; token/session yozuvlari ham MongoDB’da saqlanadi.
-- `src/views/admin/` va `src/public/css/` — admin BSSR sahifalari va uslublari.
-- `frontend/` — React SPA, API bilan Vite proxy orqali gaplashadi va production’da `frontend/dist` ga build bo‘ladi.
+## Backend tuzilishi (Burak standarti)
 
-Frontend React Router va MUI Material komponentlaridan foydalanadi. `src/app/components/MaterialTheme/` ranglar, typography, shadows va MUI component override’larini bir joyda belgilaydi. `src/app/screens/` ichidagi sahifalar: `homePage`, `productsPage`, `sellPage`, `userPage`, `authPage` va `helpPage`; umumiy header hamda footer barcha sahifalarda ko‘rinadi. Sahifalar mustaqil komponentlarni props yoki SessionContext orqali birlashtiradi, API chaqiruvlari `src/lib/api.ts` ichida jamlangan.
+```
+src/
+  server.ts            MongoDB ulanish + listen
+  app.ts               1-ENTRANCE, 2-SESSIONS, 3-VIEWS, 4-ROUTERS
+  router.ts            SPA API (React)
+  router-admin.ts      SSR admin (EJS)
+  controllers/         memberController, productController, adminController (T obyektlar)
+  models/              *.service.ts — class + private readonly model
+  schema/              Member, Product, View, Favorite, Auth (sessiya yozuvlari)
+  libs/                config.ts, Errors.ts (HttpCode + Message), enums/, types/, utils/uploader.ts
+  views/               EJS admin sahifalari
+```
 
-Frontend marshrutlari: `/`, `/cars`, `/cars/:id`, `/sell`, `/account`, `/login`, `/register` va `/help`. Noma’lum manzillar 404 sahifasini ko‘rsatadi.
-- `src/public/images/uploads/` — yuklangan rasmlar; `UPLOAD_DIR` orqali yo‘lni o‘zgartirish mumkin.
+| Yo'l | Kim | Vazifa |
+|---|---|---|
+| `POST /member/signup`, `/member/login`, `/member/logout` | hamma / login | auth (`accessToken` httpOnly cookie) |
+| `GET /member/top-users` | hamma | tasdiqlangan buyurtmalar bo'yicha top 5 (faqat nick, rasm, tur, soni) |
+| `GET /member/detail`, `POST /member/update` | login | profil, rasm (`memberImage`) |
+| `GET /product/all?order&page&limit&productCollection&search` | hamma | faqat `PROCESS` gullar |
+| `GET /product/:id` | hamma | gul + ko'rishlar soni (login bo'lsa) |
+| `GET /product/mine`, `POST /product/create`, `POST /product/update/:id` | sotuvchi | o'z gullari; yangi/tahrirlangan gul `PENDING` |
+| `GET /favorite/all`, `/favorite/ids`, `POST /favorite/:id` | login | sevimlilar |
+| `POST /order/create` | login | savat → har bir florist uchun alohida buyurtma; narx bazadan, ombor bron qilinadi |
+| `GET /order/all?orderStatus`, `POST /order/update` | login | xaridor: PAUSE→PROCESS, PAUSE→DELETE (ombor qaytadi), PROCESS→FINISH |
+| `GET /order/seller` | sotuvchi | floristga kelgan buyurtmalar + xaridor kontakti |
+| `/admin/product/all`, `/admin/user/all` | admin | moderatsiya va bloklash |
 
-## API
+Gul statuslari: `PENDING` (tekshiruvda) → admin `PROCESS` qiladi → sotuvchi `PAUSE`/`PROCESS` almashtira oladi; admin `BLOCK` qilsa sotuvchi tahrirlay olmaydi. Bloklangan sotuvchining gullari katalogda ko'rinmaydi.
 
-| Method | Path | Vazifa |
-| --- | --- | --- |
-| POST | `/api/members/signup` | Hisob yaratish (`type` ixtiyoriy: `BUYER` yoki `SELLER`; default `BUYER`) |
-| POST | `/api/members/login` | Kirish, JWT va MongoDB session yozuvi |
-| POST | `/api/members/logout` | Joriy sessionni bekor qilish |
-| GET | `/api/members/me` | Joriy foydalanuvchi profili |
-| POST | `/api/members/me/avatar` | Profil rasmini yuklash (`avatar` maydoni) |
-| GET | `/api/cars` | Faol e’lonlar; `q`, `page`, `limit`, `make`, `model`, `region`, `fuel`, `transmission`, `minPrice`, `maxPrice` filtrlari |
-| GET | `/api/cars/:id` | E’lon tafsiloti |
-| POST | `/api/cars` | Sotuvchi hisobidan avtomobil e’loni va rasmlarini yuborish (`images` multipart maydoni) |
-| GET | `/api/cars/mine` | Joriy sotuvchining e’lonlari |
-| PATCH | `/api/cars/:id` | O‘z e’lonini yangilash; o‘zgartirish moderatsiyaga qaytariladi |
-| DELETE | `/api/cars/:id` | O‘z e’lonini o‘chirish |
-| GET | `/admin/login` | Admin kirish sahifasi |
-| GET | `/admin/cars` | E’lonlar ro‘yxati va moderatsiya |
-| POST | `/admin/cars/:id/moderate` | `action=approve`, `reject`, `activate`, `pause` yoki `block` |
-| POST | `/admin/cars/:id/delete` | E’lonni butunlay o‘chirish |
-| GET | `/admin/users` | Foydalanuvchilar ro‘yxati va status boshqaruvi |
-| POST | `/admin/users/:id/status` | `action=activate`, `pause` yoki `block` |
-| POST | `/admin/users/:id/delete` | User va uning e’lonlarini o‘chirish |
+Xavfsizlik: helmet, rate-limit, httpOnly cookie, sessiya yozuvini bekor qilish (logout/blok), Mongo so'rovlariga obyekt kirishini bloklash, faqat jpg/png/webp yuklash.
 
-Admin panelida e’lonlar hamda foydalanuvchilarni boshqarish mumkin. Statusni `pause` yoki `block` qilish foydalanuvchining mavjud sessiyalarini bekor qiladi; admin akkauntlarini bu paneldan o‘zgartirib bo‘lmaydi. Admin sahifasidagi `UZ`, `RU`, `EN`, `KO` tugmalari panel tilini tanlaydi. Foydalanuvchi saytida yuqori paneldagi til tanlagich tanlovni brauzerda saqlaydi.
+## Frontend tuzilishi (Burak-react standarti)
 
-`/api` endpointlari JSON xatolarida `Accept-Language` headeridagi `uz`, `ru`, `en` yoki `ko` tilini ishlatadi. E’lonlar moderatsiyadan keyingina ommaga ko‘rinadi.
-
-## Birinchi administrator
-
-Ro‘yxatdan o‘tish endpointi ommaviy foydalanuvchini `BUYER` sifatida yaratadi. Birinchi administratorni faqat ishonchli MongoDB muhitida alohida seed/administrativ jarayon bilan `ADMIN` turiga o‘tkazing; admin rolini ommaviy API orqali belgilash ataylab taqiqlangan.
-
-## Muhim sozlamalar
-
-`PORT`, `MONGO_URI`, `JWT_SECRET`, `SESSION_SECRET`, `JWT_EXPIRES_IN`, `SESSION_TTL_DAYS`, `UPLOAD_DIR` va `MAX_UPLOAD_MB` qiymatlari `.env` orqali boshqariladi. Upload faqat JPEG, PNG va WebP formatlarini qabul qiladi.
+```
+src/
+  index.tsx            Provider(store) → ContextProvider → ThemeProvider → Router
+  app/App.tsx          Navbar, Routes, Footer, AuthenticationModal
+  app/store.ts         homePage, productsPage, sellerPage, ordersPage reducerlari
+  app/hooks/useBasket  Burak savati (localStorage "cartData"), navbardagi components/headers/Basket.tsx
+  app/screens/*/       index.tsx + slice.ts + selector.ts + bo'limlar
+  app/services/        MemberService, ProductService (axios class)
+  app/context/, hooks/ ContextProvider + useGlobals (authMember, til, sevimlilar)
+  app/MaterialTheme/   MUI tema
+  lib/                 config.ts, sweetAlert.ts, types/, enums/, data/i18n.ts
+```

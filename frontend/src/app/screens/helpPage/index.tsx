@@ -1,109 +1,49 @@
-﻿import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
-  Box,
-  Button,
-  Container,
-  Link,
-  Stack,
-  Typography,
-} from "@mui/material";
-import {
-  ExpandMore,
-  HelpOutline,
-  MailOutline,
-  PhoneInTalk,
-} from "@mui/icons-material";
-import { useLocale } from "../../context/LocaleContext";
+import React, { useState } from "react";
+import { Accordion, AccordionDetails, AccordionSummary, Box, Container, Stack, Tab, Tabs, Typography } from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useGlobals } from "../../hooks/useGlobals";
+import { TextKey } from "../../../lib/data/i18n";
+
+const FAQ: [TextKey, TextKey][] = [
+  ["faqQ1", "faqA1"],
+  ["faqQ2", "faqA2"],
+  ["faqQ3", "faqA3"],
+  ["faqQ4", "faqA4"],
+];
+const TERMS: TextKey[] = ["term1", "term2", "term3", "term4"];
 
 export default function HelpPage() {
-  const { t } = useLocale();
-  const questions = [
-    [t("questionListing"), t("answerListing")],
-    [t("questionReview"), t("answerReview")],
-    [t("questionContact"), t("answerContact")],
-    [t("questionPayment"), t("answerPayment")],
-  ];
+  const { t } = useGlobals();
+  const [tab, setTab] = useState<"faq" | "terms">("faq");
+
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 5, md: 8 } }}>
-      <Stack
-        direction="row"
-        spacing={1}
-        alignItems="center"
-        color="secondary.main"
-      >
-        <HelpOutline />
-        <Typography variant="overline">{t("helpCenter")}</Typography>
-      </Stack>
-      <Typography
-        variant="h1"
-        sx={{ fontSize: { xs: 34, md: 46 }, mt: 1, mb: 1 }}
-      >
-        {t("helpTitle")}
-      </Typography>
-      <Typography color="text.secondary" mb={4}>
-        {t("helpIntro")}
-      </Typography>
-      <Box>
-        {questions.map(([question, answer]) => (
-          <Accordion
-            key={question}
-            disableGutters
-            elevation={0}
-            sx={{
-              borderBottom: 1,
-              borderColor: "divider",
-              "&:before": { display: "none" },
-            }}
-          >
-            <AccordionSummary expandIcon={<ExpandMore />}>
-              <Typography fontWeight={600}>{question}</Typography>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Typography color="text.secondary" lineHeight={1.8}>
-                {answer}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Box>
-      <Box
-        sx={{
-          mt: 5,
-          p: { xs: 2.5, sm: 3 },
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-          borderRadius: 1,
-        }}
-      >
-        <Typography variant="h3" fontSize={20} mb={1}>
-          {t("moreHelp")}
-        </Typography>
-        <Typography variant="body2" sx={{ opacity: 0.8, mb: 2 }}>
-          {t("contactUs")}
-        </Typography>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-          <Button
-            color="secondary"
-            variant="contained"
-            startIcon={<MailOutline />}
-            component={Link}
-            href="mailto:help@avto.uz"
-          >
-            help@avto.uz
-          </Button>
-          <Button
-            color="inherit"
-            variant="outlined"
-            startIcon={<PhoneInTalk />}
-            component={Link}
-            href="tel:+998712000000"
-          >
-            +998 71 200 00 00
-          </Button>
+    <Container maxWidth="md" sx={{ py: { xs: 4, md: 6 } }}>
+      <Typography variant="h1" sx={{ fontSize: { xs: "2rem", md: "2.5rem" } }}>{t("help")}</Typography>
+      <Tabs value={tab} onChange={(_, value) => setTab(value)} sx={{ mt: 3, mb: 3, borderBottom: 1, borderColor: "divider" }}>
+        <Tab value="faq" label={t("faq")} />
+        <Tab value="terms" label={t("terms")} />
+      </Tabs>
+
+      {tab === "faq" ? (
+        <Box>
+          {FAQ.map(([question, answer]) => (
+            <Accordion key={question} disableGutters elevation={0} sx={{ border: 1, borderColor: "divider", "&:not(:last-of-type)": { borderBottom: 0 }, "&::before": { display: "none" } }}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t(question)}</Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Typography color="text.secondary">{t(answer)}</Typography>
+              </AccordionDetails>
+            </Accordion>
+          ))}
+        </Box>
+      ) : (
+        <Stack component="ol" spacing={1.5} sx={{ pl: 3, m: 0 }}>
+          {TERMS.map((key) => (
+            <Typography component="li" key={key} color="text.secondary">{t(key)}</Typography>
+          ))}
         </Stack>
-      </Box>
+      )}
     </Container>
   );
 }

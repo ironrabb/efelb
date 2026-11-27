@@ -1,0 +1,33 @@
+<%- include('includes/header') %>
+<main class="container">
+  <div class="heading">
+    <div><p class="eyebrow">Community</p><h1>Users</h1></div>
+    <span class="count"><%= users.length %></span>
+  </div>
+  <% if (!users.length) { %><p class="empty">No users yet.</p><% } %>
+  <table class="table">
+    <thead>
+      <tr><th>Nick</th><th>Phone</th><th>Type</th><th>Joined</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <% users.forEach((user) => { %>
+      <tr>
+        <td><strong><%= user.memberNick %></strong></td>
+        <td><%= user.memberPhone %></td>
+        <td><%= user.memberType %></td>
+        <td><%= new Date(user.createdAt).toLocaleDateString("en-CA") %></td>
+        <td>
+          <span class="status status-<%= user.memberStatus.toLowerCase() %>"><%= user.memberStatus %></span>
+          <select class="status-select" data-url="/admin/user/edit" data-id="<%= user._id %>" data-field="memberStatus" aria-label="Change status">
+            <option value="">Change…</option>
+            <option value="ACTIVE">Activate</option>
+            <option value="BLOCK">Block</option>
+            <option value="DELETE">Delete</option>
+          </select>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</main>
+<%- include('includes/footer') %>

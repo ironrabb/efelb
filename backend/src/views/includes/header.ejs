@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/main.css" />
+    <title>Bloom Market · Admin</title>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/admin"><img src="/img/favicon.svg" alt="" /> Bloom Market <small>Admin</small></a>
+      <% if (typeof member !== "undefined" && member) { %>
+      <nav class="admin-nav">
+        <a href="/admin/product/all">Flowers</a>
+        <a href="/admin/user/all">Users</a>
+        <a class="logout" href="/admin/logout">Logout</a>
+      </nav>
+      <% } %>
+    </header>

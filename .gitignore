@@ -1,11 +1,13 @@
 node_modules/
 frontend/node_modules/
 dist/
-frontend/dist/
+frontend/build/
 *.tsbuildinfo
 .env
-src/public/images/uploads/*
-!src/public/images/uploads/.gitkeep
+backend/src/public/images/uploads/*
+!backend/src/public/images/uploads/.gitkeep
+backend/uploads/**/*
+!backend/uploads/*/.gitkeep
 npm-debug.log*
 .vscode/
 .agents/

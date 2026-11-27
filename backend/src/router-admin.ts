@@ -1,0 +1,45 @@
+import express from "express";
+import adminController from "./controllers/admin.controller";
+import productController from "./controllers/product.controller";
+import makeUploader from "./libs/utils/uploader";
+const routerAdmin = express.Router();
+
+/** Admin **/
+routerAdmin.get("/", adminController.goHome);
+routerAdmin
+  .get("/login", adminController.getLogin)
+  .post("/login", adminController.processLogin);
+routerAdmin
+  .get("/signup", adminController.getSignup)
+  .post(
+    "/signup", // faqat birinchi admin uchun ochiq
+    makeUploader("members").single("memberImage"),
+    adminController.processSignup,
+  );
+routerAdmin.get("/logout", adminController.logout);
+
+/** Product **/
+routerAdmin.get(
+  "/product/all",
+  adminController.verifyAdmin,
+  productController.getAllProducts,
+);
+routerAdmin.post(
+  "/product/:id",
+  adminController.verifyAdmin,
+  productController.updateChosenProduct,
+);
+
+/** User **/
+routerAdmin.get(
+  "/user/all",
+  adminController.verifyAdmin,
+  adminController.getUsers,
+);
+routerAdmin.post(
+  "/user/edit",
+  adminController.verifyAdmin,
+  adminController.updateChosenUser,
+);
+
+export default routerAdmin;

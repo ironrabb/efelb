@@ -1,0 +1,38 @@
+<%- include('includes/header') %>
+<main class="container">
+  <div class="heading">
+    <div><p class="eyebrow">Moderation</p><h1>Flowers</h1></div>
+    <span class="count"><%= products.length %></span>
+  </div>
+  <% if (!products.length) { %><p class="empty">No flowers yet.</p><% } %>
+  <table class="table">
+    <thead>
+      <tr><th>Flower</th><th>Seller</th><th>Collection</th><th>Price</th><th>Stock</th><th>Views</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <% products.forEach((product) => { %>
+      <tr>
+        <td class="flower">
+          <% if (product.productImages[0]) { %><img src="/<%= product.productImages[0] %>" alt="" /><% } %>
+          <strong><%= product.productName %></strong>
+        </td>
+        <td><%= product.memberId ? product.memberId.memberNick : "—" %></td>
+        <td><%= product.productCollection %></td>
+        <td>₩<%= Number(product.productPrice).toLocaleString("en-US") %></td>
+        <td><%= product.productLeftCount %></td>
+        <td><%= product.productViews %></td>
+        <td>
+          <span class="status status-<%= product.productStatus.toLowerCase() %>"><%= product.productStatus %></span>
+          <select class="status-select" data-url="/admin/product/<%= product._id %>" data-field="productStatus" aria-label="Change status">
+            <option value="">Change…</option>
+            <option value="PROCESS">Approve / show</option>
+            <option value="BLOCK">Block</option>
+            <option value="DELETE">Delete</option>
+          </select>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</main>
+<%- include('includes/footer') %>

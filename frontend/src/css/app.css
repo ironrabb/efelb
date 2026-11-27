@@ -1,0 +1,9 @@
+/* SweetAlert2 matches the site typography */
+.swal2-popup {
+  font-family: Inter, "Noto Sans KR", sans-serif;
+  border-radius: 20px;
+}
+.swal2-styled.swal2-confirm,
+.swal2-styled.swal2-cancel {
+  border-radius: 999px;
+}

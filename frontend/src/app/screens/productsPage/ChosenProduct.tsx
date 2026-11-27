@@ -1,279 +1,226 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-  Alert,
+  Avatar,
   Box,
   Button,
-  ButtonBase,
-  Card,
-  CardContent,
-  CardMedia,
   Chip,
-  CircularProgress,
   Container,
   Divider,
-  IconButton,
+  Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
-import {
-  ArrowBack,
-  Call,
-  ChevronLeft,
-  ChevronRight,
-  DirectionsCar,
-  LocalGasStation,
-  Speed,
-} from "@mui/icons-material";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { api } from "../../../lib/api";
-import type { Car } from "../../../types";
-import { carPhoto, money, regionName } from "../../../types";
-import { useLocale } from "../../context/LocaleContext";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import useBasket, { toCartItem } from "../../hooks/useBasket";
+import { Link as RouterLink, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
+import { createSelector, Dispatch } from "@reduxjs/toolkit";
+import { setChosenProduct } from "./slice";
+import { retrieveChosenProduct } from "./selector";
+import { Product } from "../../../lib/types/product";
+import { formatPrice, imageUrl } from "../../../lib/config";
+import ProductService from "../../services/ProductService";
+import { useGlobals } from "../../hooks/useGlobals";
+import { useFavorite } from "../../hooks/useFavorite";
 
-type LanguageMap = Record<string, Record<string, string>>;
-const fuelNames: LanguageMap = {
-  PETROL: { uz: "Benzin", ru: "Бензин", en: "Petrol", ko: "휘발유" },
-  DIESEL: { uz: "Dizel", ru: "Дизель", en: "Diesel", ko: "디젤" },
-  LPG: { uz: "Gaz", ru: "Газ", en: "LPG", ko: "LPG" },
-  CNG: { uz: "Metan", ru: "Метан", en: "CNG", ko: "CNG" },
-  HYBRID: { uz: "Gibrid", ru: "Гибрид", en: "Hybrid", ko: "하이브리드" },
-  ELECTRIC: { uz: "Elektro", ru: "Электро", en: "Electric", ko: "전기" },
-};
-const transmissionNames: LanguageMap = {
-  MANUAL: { uz: "Mexanika", ru: "Механика", en: "Manual", ko: "수동" },
-  AUTOMATIC: { uz: "Avtomat", ru: "Автомат", en: "Automatic", ko: "자동" },
-  ROBOT: { uz: "Robot", ru: "Робот", en: "Robot", ko: "로봇" },
-  CVT: { uz: "Variator", ru: "Вариатор", en: "CVT", ko: "CVT" },
-};
+/** REDUX SLICE & SELECTOR **/
+const actionDispatch = (dispatch: Dispatch) => ({
+  setChosenProduct: (data: Product | null) => dispatch(setChosenProduct(data)),
+});
+const chosenProductRetriever = createSelector(retrieveChosenProduct, (chosenProduct) => ({ chosenProduct }));
 
 export default function ChosenProduct() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const { t, language } = useLocale();
-  const [car, setCar] = useState<Car | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const { productId } = useParams<{ productId: string }>();
+  const { t, lang } = useGlobals();
+  const { favoriteIds, toggleFavorite } = useFavorite();
+  const { cartItems, onAdd } = useBasket();
+  const { setChosenProduct } = actionDispatch(useDispatch());
+  const { chosenProduct } = useSelector(chosenProductRetriever);
+  const [activeImage, setActiveImage] = useState(0);
+  const [notFound, setNotFound] = useState(false);
+
   useEffect(() => {
-    if (!id) return;
-    let active = true;
-    setLoading(true);
-    setError("");
-    setActiveImageIndex(0);
-    api<Car>(`/api/cars/${id}`)
-      .then((result) => {
-        if (active) setCar(result);
-      })
-      .catch((cause: unknown) => {
-        if (active)
-          setError(cause instanceof Error ? cause.message : t("notFound"));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [id, language, t]);
-  if (loading)
+    if (!productId) return;
+    setChosenProduct(null);
+    setNotFound(false);
+    setActiveImage(0);
+    new ProductService()
+      .getProduct(productId)
+      .then((data) => setChosenProduct(data))
+      .catch(() => setNotFound(true));
+  }, [productId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const backLink = (
+    <Button component={RouterLink} to="/products" startIcon={<ArrowBackIcon />} sx={{ mb: 3, ml: -1 }}>
+      {t("back")}
+    </Button>
+  );
+
+  if (notFound)
     return (
-      <Box className="page-loading">
-        <CircularProgress />
-      </Box>
-    );
-  if (error || !car)
-    return (
-      <Container maxWidth="md" sx={{ py: 8 }}>
-        <Alert
-          severity="error"
-          action={
-            <Button component={Link} to="/cars">
-              {t("returnCatalog")}
-            </Button>
-          }
-        >
-          {error || t("notFound")}
-        </Alert>
+      <Container sx={{ py: 8 }}>
+        {backLink}
+        <Typography variant="h2">{t("notFound")}</Typography>
       </Container>
     );
-  const fuel = fuelNames[car.fuel]?.[language] ?? car.fuel;
-  const transmission =
-    transmissionNames[car.transmission]?.[language] ?? car.transmission;
-  const galleryImages = car.images?.length
-    ? car.images.map((_, index) => carPhoto(car, index))
-    : [carPhoto(car)];
-  const showPreviousImage = () =>
-    setActiveImageIndex(
-      (current) => (current - 1 + galleryImages.length) % galleryImages.length,
-    );
-  const showNextImage = () =>
-    setActiveImageIndex((current) => (current + 1) % galleryImages.length);
-  return (
-    <Container
-      maxWidth="lg"
-      className="chosen-product-page page-frame"
-      sx={{ py: { xs: 4, md: 7 } }}
-    >
-      <Button
-        className="detail-back"
-        startIcon={<ArrowBack />}
-        onClick={() => navigate(-1)}
-        sx={{ mb: 2 }}
-      >
-        {t("back")}
-      </Button>
-      <Card className="detail-page-card">
-        <Box className="detail-gallery">
-          <Box className="detail-image-stage">
-            <CardMedia
-              component="img"
-              image={galleryImages[activeImageIndex]}
-              alt={`${car.title} — ${activeImageIndex + 1}`}
-              className="detail-page-image"
-            />
-            <Chip
-              className="detail-image-counter"
-              size="small"
-              label={`${String(activeImageIndex + 1).padStart(2, "0")} / ${String(galleryImages.length).padStart(2, "0")}`}
-            />
-            {galleryImages.length > 1 && (
-              <>
-                <IconButton
-                  className="detail-image-arrow detail-image-previous"
-                  aria-label="Oldingi rasm"
-                  onClick={showPreviousImage}
-                >
-                  <ChevronLeft />
-                </IconButton>
-                <IconButton
-                  className="detail-image-arrow detail-image-next"
-                  aria-label="Keyingi rasm"
-                  onClick={showNextImage}
-                >
-                  <ChevronRight />
-                </IconButton>
-              </>
-            )}
+
+  if (!chosenProduct || chosenProduct._id !== productId)
+    return (
+      <Container sx={{ py: { xs: 4, md: 6 } }} aria-busy="true">
+        {backLink}
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.1fr 1fr" }, gap: 6 }}>
+          <Skeleton variant="rounded" sx={{ aspectRatio: "4 / 5", height: "auto", borderRadius: 5 }} />
+          <Box>
+            <Skeleton width="30%" />
+            <Skeleton height={56} width="80%" />
+            <Skeleton width="40%" height={40} />
+            <Skeleton variant="rounded" height={120} sx={{ mt: 3 }} />
           </Box>
-          {galleryImages.length > 1 && (
-            <Stack
-              className="detail-image-thumbnails"
-              direction="row"
-              spacing={1}
-              aria-label="Avtomobil rasmlari"
-            >
-              {galleryImages.map((image, index) => (
-                <ButtonBase
-                  key={`${image}-${index}`}
-                  className={`detail-image-thumbnail${index === activeImageIndex ? " is-active" : ""}`}
-                  aria-label={`Rasm ${index + 1}`}
-                  aria-pressed={index === activeImageIndex}
-                  onClick={() => setActiveImageIndex(index)}
+        </Box>
+      </Container>
+    );
+
+  const product = chosenProduct;
+  const seller = product.memberData;
+  const isFavorite = favoriteIds.includes(product._id);
+  const soldOut = product.productLeftCount <= 0;
+  const inBasket = cartItems.find((item) => item._id === product._id)?.quantity ?? 0;
+
+  return (
+    <Container sx={{ py: { xs: 4, md: 6 } }}>
+      {backLink}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1.1fr 1fr" }, gap: { xs: 4, md: 7 }, alignItems: "start" }}>
+        {/* GALLERY */}
+        <Stack spacing={1.5}>
+          <Box sx={{ aspectRatio: "4 / 5", borderRadius: 5, overflow: "hidden", bgcolor: "background.default" }}>
+            <Box
+              component="img"
+              src={imageUrl(product.productImages[activeImage])}
+              alt={product.productName}
+              sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+          </Box>
+          {product.productImages.length > 1 && (
+            <Stack direction="row" spacing={1.25} role="group" aria-label={t("images")}>
+              {product.productImages.map((path, index) => (
+                <Box
+                  key={path}
+                  component="button"
+                  type="button"
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`${product.productName} ${index + 1}`}
+                  aria-pressed={index === activeImage}
+                  sx={{
+                    p: 0,
+                    width: 72,
+                    height: 72,
+                    borderRadius: 3,
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    border: 2,
+                    borderColor: index === activeImage ? "primary.main" : "transparent",
+                    bgcolor: "transparent",
+                    "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
+                  }}
                 >
-                  <CardMedia component="img" image={image} alt="" />
-                </ButtonBase>
+                  <Box component="img" src={imageUrl(path)} alt="" sx={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                </Box>
               ))}
             </Stack>
           )}
-        </Box>
-        <CardContent className="detail-copy" sx={{ p: { xs: 2.5, md: 4 } }}>
-          <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
-            <Chip
-              className="detail-verified-chip"
-              size="small"
-              label={t("verifiedListing")}
-            />
-            <Chip
-              size="small"
-              variant="outlined"
-              label={regionName(car.region, language)}
-            />
+        </Stack>
+
+        {/* DETAILS */}
+        <Stack spacing={2.5} sx={{ position: { md: "sticky" }, top: { md: 96 } }}>
+          <Stack direction="row" spacing={1}>
+            <Chip label={t(`col_${product.productCollection}`)} color="secondary" variant="outlined" />
+            <Chip label={`${t("size")}: ${t(`size_${product.productSize}`)}`} variant="outlined" />
           </Stack>
-          <Typography variant="overline" color="text.secondary">
-            {car.year} · {car.make}
+          <Typography variant="h1" sx={{ fontSize: { xs: "2rem", md: "2.5rem" } }}>
+            {product.productName}
           </Typography>
-          <Typography variant="h1" sx={{ fontSize: { xs: 30, md: 42 }, mb: 2 }}>
-            {car.title}
-          </Typography>
-          <Typography
-            variant="h2"
-            color="primary.main"
-            sx={{ fontSize: 30, mb: 3 }}
-          >
-            {money(car.price, language)}{" "}
-            <Typography component="span" color="text.secondary" fontSize={14}>
-              {t("currency")}
+          <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap" useFlexGap>
+            <Typography variant="h3" component="p" sx={{ fontFamily: "inherit", fontWeight: 700 }}>
+              {formatPrice(product.productPrice, lang)}
             </Typography>
-          </Typography>
-          <Stack
-            direction="row"
-            spacing={3}
-            flexWrap="wrap"
-            useFlexGap
-            sx={{ mb: 3 }}
-          >
-            <Stack direction="row" spacing={1} alignItems="center">
-              <Speed color="action" />
-              <Typography>{money(car.mileage, language)} km</Typography>
-            </Stack>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <LocalGasStation color="action" />
-              <Typography>{fuel}</Typography>
-            </Stack>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <DirectionsCar color="action" />
-              <Typography>{transmission}</Typography>
+            <Typography color={soldOut ? "error.main" : "success.main"} fontWeight={600}>
+              {soldOut ? t("outOfStock") : `${product.productLeftCount} ${t("inStock")}`}
+            </Typography>
+            <Stack direction="row" spacing={0.5} alignItems="center" color="text.secondary">
+              <VisibilityOutlinedIcon sx={{ fontSize: 18 }} aria-hidden />
+              <Typography variant="body2">{product.productViews} {t("views")}</Typography>
             </Stack>
           </Stack>
-          <Divider sx={{ mb: 2 }} />
-          <Typography variant="h3" fontSize={18} mb={1}>
-            {t("descriptionLabel")}
-          </Typography>
-          <Typography
-            color="text.secondary"
-            sx={{ lineHeight: 1.8, whiteSpace: "pre-wrap" }}
+
+          <Button
+            variant="contained"
+            size="large"
+            startIcon={<AddShoppingCartIcon />}
+            onClick={() => onAdd(toCartItem(product))}
+            disabled={soldOut || inBasket >= product.productLeftCount}
           >
-            {car.description || t("noDescription")}
-          </Typography>
-          <Card
-            className="detail-seller-card"
-            variant="outlined"
-            sx={{
-              mt: 4,
-              p: 2,
-              display: "flex",
-              alignItems: "center",
-              gap: 2,
-              flexWrap: "wrap",
-            }}
-          >
-            <Box className="avatar">
-              {car.sellerId?.name?.slice(0, 1) ?? "S"}
+            {t("addToBasket")}{inBasket > 0 ? ` (${inBasket})` : ""}
+          </Button>
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+            <Button
+              variant="outlined"
+              size="large"
+              color="inherit"
+              startIcon={<PhoneOutlinedIcon />}
+              href={seller ? `tel:${seller.memberPhone}` : undefined}
+              disabled={!seller}
+              sx={{ flexGrow: 1, borderColor: "divider" }}
+            >
+              {t("contactSeller")}
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              color="inherit"
+              onClick={() => toggleFavorite(product._id)}
+              aria-pressed={isFavorite}
+              startIcon={isFavorite ? <FavoriteIcon color="primary" /> : <FavoriteBorderIcon />}
+              sx={{ flexGrow: 1, borderColor: "divider" }}
+            >
+              {isFavorite ? t("removeFavorite") : t("addFavorite")}
+            </Button>
+          </Stack>
+
+          {product.productDesc && (
+            <Box>
+              <Typography variant="h5" component="h2" sx={{ mb: 1 }}>{t("description")}</Typography>
+              <Typography color="text.secondary" sx={{ whiteSpace: "pre-line" }}>{product.productDesc}</Typography>
             </Box>
-            <Box sx={{ flex: 1 }}>
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                display="block"
-              >
-                {t("sellerLabel")}
-              </Typography>
-              <Typography fontWeight={700}>
-                {car.sellerId?.name ?? t("noSeller")}
-              </Typography>
-            </Box>
-            {car.sellerId?.phone && (
-              <Button
-                variant="contained"
-                startIcon={<Call />}
-                href={`tel:${car.sellerId.phone}`}
-              >
-                {t("call")}
-              </Button>
-            )}
-          </Card>
-        </CardContent>
-      </Card>
+          )}
+
+          {seller && (
+            <>
+              <Divider />
+              <Stack direction="row" spacing={2} alignItems="center">
+                <Avatar
+                  src={seller.memberImage ? imageUrl(seller.memberImage) : undefined}
+                  alt={seller.memberNick}
+                  sx={{ width: 52, height: 52, bgcolor: "secondary.main" }}
+                >
+                  {seller.memberNick[0]?.toUpperCase()}
+                </Avatar>
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="overline" color="text.secondary">{t("seller")}</Typography>
+                  <Typography variant="subtitle1">{seller.memberNick}</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {[seller.memberAddress, seller.memberPhone].filter(Boolean).join(" · ")}
+                  </Typography>
+                </Box>
+              </Stack>
+            </>
+          )}
+        </Stack>
+      </Box>
     </Container>
   );
 }
