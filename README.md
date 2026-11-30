@@ -1,4 +1,4 @@
-# Bloom Market
+# EfelB
 
 Gul marketplace: ko'p sotuvchi (florist) o'z gullarini joylaydi, admin tekshiradi, xaridorlar ko'radi, sevimlilarga qo'shadi va floristga qo'ng'iroq qiladi. Kod Burak (backend) va Burak-react (frontend) standartlari asosida yozilgan. Interfeys tili: English / 한국어.
 
@@ -21,6 +21,18 @@ yarn start
 `backend/.env.example` dan `backend/.env` yarating: `MONGO_URL`, `SECRET_TOKEN`, `SESSION_SECRET`. Birinchi admin `/admin/signup` orqali yaratiladi (admin mavjud bo'lsa, bu sahifa yopiladi).
 
 Demo ma'lumot: `cd backend && npm run seed` — 10 ta foydalanuvchi (6 florist, 4 xaridor) , 64 ta gul (har bir kolleksiyada 8 ta) va 28 ta o'tgan buyurtma (bosh sahifadagi "Active users" top 5 uchun) qo'shadi. Hammasining paroli `bloom1234`. Qayta ishga tushirilsa takrorlamaydi. Rasmlar `backend/seed/images` va profil rasmlari `backend/seed/avatars` (Unsplash License, mualliflar `backend/seed/photos.txt` da).
+
+## To'lovlar (Toss Payments, PayPal, Payme) — test rejimi
+
+Xaridor buyurtmani tasdiqlagach ("In progress"), **Payments** sahifasida to'laydi. Summa har doim serverda buyurtmadan olinadi; to'lov provayderning API'si orqali serverda tasdiqlanadi. Usul tugmasi faqat uning kalitlari `backend/.env` ga yozilganda ishlaydi (`.env.example` ga qarang):
+
+| Usul | Valyuta | Test kalitlarini olish |
+|---|---|---|
+| Toss Payments | KRW | https://developers.tosspayments.com/my/api-keys → "API 개별 연동" `test_ck_…` → `TOSS_CLIENT_KEY`, `test_sk_…` → `TOSS_SECRET_KEY` |
+| PayPal | USD (jonli kurs) | https://developer.paypal.com → Apps & Credentials → Sandbox app → `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET` |
+| Payme | UZS (jonli kurs, tiyin) | https://test.paycom.uz → web-kassa ID → `PAYME_MERCHANT_ID`, TEST_KEY → `PAYME_KEY`; kassa Endpoint URL: `https://<domen>/payment/payme` (Payme localhost'ga ulana olmaydi — ngrok yoki server kerak) |
+
+Kurslar: open.er-api.com (kuniga bir yangilanadi, 1 soat keshlanadi). Haqiqiy to'lovga o'tishda `live_…` kalitlar, `PAYPAL_API_BASE=https://api-m.paypal.com`, `PAYME_CHECKOUT_URL=https://checkout.paycom.uz`.
 
 Production: `cd frontend && yarn build`, keyin `cd backend && npm run build && npm start` — backend `frontend/build`ni o'zi tarqatadi.
 
@@ -51,6 +63,9 @@ src/
 | `POST /order/create` | login | savat → har bir florist uchun alohida buyurtma; narx bazadan, ombor bron qilinadi |
 | `GET /order/all?orderStatus`, `POST /order/update` | login | xaridor: PAUSE→PROCESS, PAUSE→DELETE (ombor qaytadi), PROCESS→FINISH |
 | `GET /order/seller` | sotuvchi | floristga kelgan buyurtmalar + xaridor kontakti |
+| `GET /payment/config` | hamma | qaysi to'lov usullari sozlangan + kurslar (maxfiy kalitsiz) |
+| `POST /payment/create`, `/payment/toss/confirm`, `/payment/paypal/capture` | login | to'lovni boshlash va serverda tasdiqlash |
+| `POST /payment/payme` | Payme (Basic auth) | Payme Merchant API: Check/Create/Perform/Cancel/CheckTransaction, GetStatement |
 | `/admin/product/all`, `/admin/user/all` | admin | moderatsiya va bloklash |
 
 Gul statuslari: `PENDING` (tekshiruvda) → admin `PROCESS` qiladi → sotuvchi `PAUSE`/`PROCESS` almashtira oladi; admin `BLOCK` qilsa sotuvchi tahrirlay olmaydi. Bloklangan sotuvchining gullari katalogda ko'rinmaydi.

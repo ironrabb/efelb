@@ -1,33 +1,41 @@
 <%- include('includes/header') %>
-<main class="container">
-  <div class="heading">
-    <div><p class="eyebrow">Community</p><h1>Users</h1></div>
-    <span class="count"><%= users.length %></span>
+<section class="table-card">
+  <div class="card-head">
+    <h2><%= t("allUsers") %></h2>
+    <span class="count" id="user-count"><%= users.length %></span>
   </div>
-  <% if (!users.length) { %><p class="empty">No users yet.</p><% } %>
-  <table class="table">
-    <thead>
-      <tr><th>Nick</th><th>Phone</th><th>Type</th><th>Joined</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <% users.forEach((user) => { %>
-      <tr>
-        <td><strong><%= user.memberNick %></strong></td>
-        <td><%= user.memberPhone %></td>
-        <td><%= user.memberType %></td>
-        <td><%= new Date(user.createdAt).toLocaleDateString("en-CA") %></td>
-        <td>
-          <span class="status status-<%= user.memberStatus.toLowerCase() %>"><%= user.memberStatus %></span>
-          <select class="status-select" data-url="/admin/user/edit" data-id="<%= user._id %>" data-field="memberStatus" aria-label="Change status">
-            <option value="">Change…</option>
-            <option value="ACTIVE">Activate</option>
-            <option value="BLOCK">Block</option>
-            <option value="DELETE">Delete</option>
-          </select>
-        </td>
-      </tr>
-      <% }) %>
-    </tbody>
-  </table>
-</main>
+  <% if (!users.length) { %><p class="empty"><%= t("noUsersYet") %></p><% } else { %>
+  <input type="search" class="admin-search" placeholder="<%= t('searchUsers') %>" aria-label="<%= t('search') %>: <%= t('users') %>" data-table="#user-table" data-count="#user-count" data-empty="#user-empty" />
+  <p class="empty" id="user-empty" hidden><%= t("noUserMatch") %></p>
+  <div class="table-responsive">
+    <table class="table" id="user-table">
+      <thead>
+        <tr><th><%= t("colUser") %></th><th><%= t("colPhone") %></th><th><%= t("colType") %></th><th><%= t("colJoined") %></th><th><%= t("colStatus") %></th><th><%= t("colActions") %></th></tr>
+      </thead>
+      <tbody>
+        <% users.forEach((user) => { const typeLabel = user.memberType === "SELLER" ? t("seller") : t("buyer"); %>
+        <tr data-search="<%= [user.memberNick, user.memberPhone, user.memberType, typeLabel, user.memberStatus, t('st_' + user.memberStatus)].join(' ').toLowerCase() %>">
+          <td class="flower">
+            <% if (user.memberImage) { %><img class="round" src="/<%= user.memberImage %>" alt="" /><% } else { %><span class="avatar"><%= user.memberNick[0].toUpperCase() %></span><% } %>
+            <strong><%= user.memberNick %></strong>
+          </td>
+          <td><%= user.memberPhone %></td>
+          <td><%= typeLabel %></td>
+          <td><%= new Date(user.createdAt).toLocaleDateString("en-CA") %></td>
+          <td><%- include('includes/status', { value: user.memberStatus }) %></td>
+          <td>
+            <select class="status-select" data-url="/admin/user/edit" data-id="<%= user._id %>" data-field="memberStatus" aria-label="<%= user.memberNick %>: <%= t('changeStatus') %>">
+              <option value=""><%= t("change") %></option>
+              <option value="ACTIVE"><%= t("activate") %></option>
+              <option value="BLOCK"><%= t("block") %></option>
+              <option value="DELETE"><%= t("delete") %></option>
+            </select>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
 <%- include('includes/footer') %>

@@ -1,10 +1,11 @@
 <%- include('includes/header') %>
-<main class="container narrow">
-  <form class="card form" method="POST" action="/admin/login">
-    <h1>Admin login</h1>
-    <label>Nick <input name="memberNick" required maxlength="40" autocomplete="username" /></label>
-    <label>Password <input name="memberPassword" type="password" required autocomplete="current-password" /></label>
-    <button class="button" type="submit">Login</button>
+<main class="auth-card">
+  <form class="form" method="POST" action="/admin/login">
+    <p class="eyebrow"><%= t("adminPanel") %></p>
+    <h1><%= t("login") %></h1>
+    <label><%= t("nick") %> <input name="memberNick" required maxlength="40" autocomplete="username" /></label>
+    <label><%= t("password") %> <input name="memberPassword" type="password" required autocomplete="current-password" /></label>
+    <button class="button" type="submit"><%= t("login") %></button>
   </form>
 </main>
 <%- include('includes/footer') %>

@@ -27,6 +27,12 @@ export enum Message {
   TOKEN_CREATION_FAILED = "Token creation error!",
   ADMIN_EXISTS = "Admin account already exists!",
   OUT_OF_STOCK = "Not enough flowers in stock!",
+  PAYMENT_FAILED = "Payment failed, please try again!",
+  ALREADY_PAID = "This order is already paid!",
+  NOT_PAYABLE = "Only confirmed (in progress) orders can be paid!",
+  METHOD_NOT_CONFIGURED = "This payment method is not set up yet!",
+  RATE_UNAVAILABLE = "Exchange rate is unavailable, please try again later!",
+  PAY_FIRST = "Please pay for the order first!",
 }
 
 class Errors extends Error {

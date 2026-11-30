@@ -1,0 +1,59 @@
+<%- include('includes/header') %>
+<% const won = (value) => "₩" + Number(value).toLocaleString("en-US"); %>
+<section class="stats" aria-label="<%= t('dashboard') %>">
+  <a class="stat-card" href="/admin/product/all">
+    <span class="stat-icon icon-yellow"><%- include('includes/icon', { name: "flower" }) %></span>
+    <strong><%= stats.flowers %></strong>
+    <p><%= t("totalFlowers") %><% if (stats.pending) { %> · <b><%= t("awaitingReview", { n: stats.pending }) %></b><% } %></p>
+  </a>
+  <a class="stat-card" href="/admin/order/all">
+    <span class="stat-icon icon-teal"><%- include('includes/icon', { name: "bag" }) %></span>
+    <strong><%= stats.newOrders %></strong>
+    <p><%= t("newOrders7") %></p>
+  </a>
+  <a class="stat-card" href="/admin/user/all">
+    <span class="stat-icon icon-red"><%- include('includes/icon', { name: "users" }) %></span>
+    <strong><%= stats.users %></strong>
+    <p><%= t("registered") %></p>
+  </a>
+  <div class="stat-card">
+    <span class="stat-icon icon-purple"><%- include('includes/icon', { name: "money" }) %></span>
+    <strong><%= won(stats.revenue) %></strong>
+    <p><%= t("revenue30") %></p>
+  </div>
+</section>
+
+<section class="table-card">
+  <div class="card-head">
+    <h2><%= t("latestFlowers") %></h2>
+    <a class="link" href="/admin/product/all"><%= t("seeAll") %></a>
+  </div>
+  <% if (!latest.length) { %><p class="empty"><%= t("noFlowersYet") %></p><% } else { %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th><%= t("colFlower") %></th><th><%= t("colCategory") %></th><th><%= t("colPrice") %></th><th><%= t("colStock") %></th><th><%= t("colStatus") %></th><th><%= t("colActions") %></th></tr>
+      </thead>
+      <tbody>
+        <% latest.forEach((product) => { const left = product.productLeftCount; %>
+        <tr>
+          <td class="flower">
+            <% if (product.productImages[0]) { %><img src="/<%= product.productImages[0] %>" alt="" /><% } %>
+            <span><strong><%= product.productName %></strong><small><%= product.memberId ? product.memberId.memberNick : "—" %></small></span>
+          </td>
+          <td><%= product.productCollection %></td>
+          <td><%= won(product.productPrice) %></td>
+          <td><%= t("pcs", { n: left }) %></td>
+          <td>
+            <% if (left <= 0) { %><span class="badge badge-out"><%= t("outOfStock") %></span><% } else if (left < 5) { %><span class="badge badge-low"><%= t("lowStock") %></span><% } else { %><span class="badge badge-in"><%= t("inStock") %></span><% } %>
+            <%- include('includes/status', { value: product.productStatus }) %>
+          </td>
+          <td><%- include('includes/flower-actions', { product }) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('includes/footer') %>

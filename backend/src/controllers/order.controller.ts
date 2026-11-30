@@ -1,6 +1,7 @@
-import { Response } from "express";
+import { Request, Response } from "express";
 import { T } from "../libs/types/common";
 import Errors, { HttpCode } from "../libs/Errors";
+import { alertAndGo } from "./admin.controller";
 import { ExtendedRequest } from "../libs/types/member";
 import { OrderInquiry, OrderUpdateInput } from "../libs/types/order";
 import { OrderStatus } from "../libs/enums/order.enum";
@@ -67,6 +68,32 @@ orderController.updateOrder = async (req: ExtendedRequest, res: Response) => {
     res.status(HttpCode.OK).json(result);
   } catch (err) {
     console.log("Error, updateOrder:", err);
+    if (err instanceof Errors) res.status(err.code).json(err);
+    else res.status(Errors.standard.code).json(Errors.standard);
+  }
+};
+
+/** SSR */
+orderController.getAllOrders = async (req: Request, res: Response) => {
+  try {
+    console.log("getAllOrders");
+    const { orders, customers } = await orderService.getAdminOrders();
+
+    res.render("orders", { orders, customers });
+  } catch (err) {
+    console.log("Error, getAllOrders:", err);
+    alertAndGo(res, err, "/admin/dashboard");
+  }
+};
+
+orderController.updateChosenOrder = async (req: Request<{ id: string }>, res: Response) => {
+  try {
+    console.log("updateChosenOrder");
+    const result = await orderService.updateChosenOrder(req.params.id, req.body);
+
+    res.status(HttpCode.OK).json({ data: result });
+  } catch (err) {
+    console.log("Error, updateChosenOrder:", err);
     if (err instanceof Errors) res.status(err.code).json(err);
     else res.status(Errors.standard.code).json(Errors.standard);
   }

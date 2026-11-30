@@ -2,7 +2,7 @@ export type Language = "en" | "ko";
 export const LANG_KEY = "lang";
 
 const en = {
-  brand: "Bloom Market",
+  brand: "EfelB",
   home: "Home",
   flowers: "Flowers",
   sellerShop: "My shop",
@@ -128,7 +128,7 @@ const en = {
   faqA4: "Save flowers you like and find them later on your page.",
   term1: "Sellers are responsible for the accuracy of their listings, prices and photos.",
   term2: "Listings with misleading content may be blocked by the admin without notice.",
-  term3: "Bloom Market connects buyers and florists; payment and delivery are agreed between them.",
+  term3: "EfelB connects buyers and florists; payment and delivery are agreed between them.",
   term4: "Accounts that abuse the platform may be blocked.",
 
   notFound: "Page not found",
@@ -161,12 +161,28 @@ const en = {
   order_PROCESS: "In progress",
   order_FINISH: "Completed",
   order_DELETE: "Cancelled",
+
+  payments: "Payments",
+  paymentsIntro: "Pay for orders the florist is already preparing.",
+  testMode: "Test mode — no real money is charged.",
+  toPay: "Waiting for payment",
+  paidOrders: "Paid",
+  noUnpaid: "Nothing to pay. Confirm an order on the Orders page first.",
+  noPaid: "No payments yet.",
+  payWithToss: "Pay with Toss",
+  payWithPayme: "Pay with Payme",
+  notConfigured: "Not set up yet",
+  paidWith: "Paid with {method}",
+  paymentDone: "Payment complete",
+  paymentCanceled: "Payment was cancelled",
+  pay: "Pay",
+  paid: "Paid",
 };
 
 type Dictionary = typeof en;
 
 const ko: Dictionary = {
-  brand: "블룸 마켓",
+  brand: "EfelB",
   home: "홈",
   flowers: "꽃",
   sellerShop: "내 상점",
@@ -292,7 +308,7 @@ const ko: Dictionary = {
   faqA4: "마음에 드는 꽃을 저장하고 마이페이지에서 다시 볼 수 있습니다.",
   term1: "판매자는 상품 정보, 가격, 사진의 정확성에 책임이 있습니다.",
   term2: "오해를 일으키는 상품은 관리자가 사전 통보 없이 차단할 수 있습니다.",
-  term3: "블룸 마켓은 구매자와 플로리스트를 연결하며, 결제와 배송은 당사자 간에 정합니다.",
+  term3: "EfelB는 구매자와 플로리스트를 연결하며, 결제와 배송은 당사자 간에 정합니다.",
   term4: "플랫폼을 악용하는 계정은 차단될 수 있습니다.",
 
   notFound: "페이지를 찾을 수 없습니다",
@@ -325,6 +341,22 @@ const ko: Dictionary = {
   order_PROCESS: "진행 중",
   order_FINISH: "완료",
   order_DELETE: "취소됨",
+
+  payments: "결제",
+  paymentsIntro: "플로리스트가 준비 중인 주문을 결제하세요.",
+  testMode: "테스트 모드 — 실제로 결제되지 않습니다.",
+  toPay: "결제 대기",
+  paidOrders: "결제 완료",
+  noUnpaid: "결제할 주문이 없습니다. 먼저 주문 내역에서 주문을 확정하세요.",
+  noPaid: "아직 결제 내역이 없습니다.",
+  payWithToss: "토스페이먼츠로 결제",
+  payWithPayme: "Payme로 결제",
+  notConfigured: "아직 설정되지 않음",
+  paidWith: "{method} 결제 완료",
+  paymentDone: "결제가 완료되었습니다",
+  paymentCanceled: "결제가 취소되었습니다",
+  pay: "결제하기",
+  paid: "결제 완료",
 };
 
 export type TextKey = keyof Dictionary;
@@ -348,6 +380,12 @@ const koErrors: Record<string, string> = {
   "Please login first!": "먼저 로그인해 주세요!",
   "Please fulfill all inputs!": "모든 항목을 입력해 주세요!",
   "Not enough flowers in stock!": "재고가 부족합니다!",
+  "Payment failed, please try again!": "결제에 실패했습니다. 다시 시도해 주세요!",
+  "This order is already paid!": "이미 결제된 주문입니다!",
+  "Only confirmed (in progress) orders can be paid!": "확정된(진행 중) 주문만 결제할 수 있습니다!",
+  "This payment method is not set up yet!": "이 결제 수단은 아직 설정되지 않았습니다!",
+  "Exchange rate is unavailable, please try again later!": "환율 정보를 가져올 수 없습니다. 잠시 후 다시 시도해 주세요!",
+  "Please pay for the order first!": "먼저 주문을 결제해 주세요!",
 };
 
 export const translateError = (message: string): string => {

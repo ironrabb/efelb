@@ -8,6 +8,13 @@ export interface AppRootState {
   productsPage: ProductsPageState;
   sellerPage: SellerPageState;
   ordersPage: OrdersPageState;
+  paymentsPage: PaymentsPageState;
+}
+
+/** PAYMENTS PAGE **/
+export interface PaymentsPageState {
+  unpaidOrders: Order[];
+  paidOrders: Order[];
 }
 
 /** HOMEPAGE **/

@@ -1,13 +1,14 @@
 <%- include('includes/header') %>
-<main class="container narrow">
-  <form class="card form" method="POST" action="/admin/signup" enctype="multipart/form-data">
-    <h1>Create admin</h1>
-    <p class="muted">Only available while no admin account exists.</p>
-    <label>Nick <input name="memberNick" required maxlength="40" autocomplete="username" /></label>
-    <label>Phone <input name="memberPhone" required maxlength="30" autocomplete="tel" /></label>
-    <label>Password <input name="memberPassword" type="password" required minlength="8" autocomplete="new-password" /></label>
-    <label>Photo (optional) <input name="memberImage" type="file" accept="image/jpeg,image/png,image/webp" /></label>
-    <button class="button" type="submit">Create</button>
+<main class="auth-card">
+  <form class="form" method="POST" action="/admin/signup" enctype="multipart/form-data">
+    <p class="eyebrow"><%= t("adminPanel") %></p>
+    <h1><%= t("createAdmin") %></h1>
+    <p class="muted"><%= t("signupNote") %></p>
+    <label><%= t("nick") %> <input name="memberNick" required maxlength="40" autocomplete="username" /></label>
+    <label><%= t("phone") %> <input name="memberPhone" required maxlength="30" autocomplete="tel" /></label>
+    <label><%= t("password") %> <input name="memberPassword" type="password" required minlength="8" autocomplete="new-password" /><small><%= t("min8") %></small></label>
+    <label><%= t("photoOptional") %> <input name="memberImage" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+    <button class="button" type="submit"><%= t("create") %></button>
   </form>
 </main>
 <%- include('includes/footer') %>

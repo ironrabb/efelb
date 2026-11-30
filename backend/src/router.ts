@@ -2,6 +2,7 @@ import express from "express";
 import memberController from "./controllers/member.controller";
 import productController from "./controllers/product.controller";
 import orderController from "./controllers/order.controller";
+import paymentController from "./controllers/payment.controller";
 import makeUploader from "./libs/utils/uploader";
 const router = express.Router();
 
@@ -76,6 +77,25 @@ router.post(
   memberController.verifyAuth,
   orderController.updateOrder,
 );
+
+/** Payment **/
+router.get("/payment/config", paymentController.getConfig); // qaysi usullar sozlangan + kurslar
+router.post(
+  "/payment/create", // tasdiqlangan buyurtma uchun to'lov boshlash (summa bazadan)
+  memberController.verifyAuth,
+  paymentController.createPayment,
+);
+router.post(
+  "/payment/toss/confirm", // Toss qaytargan paymentKey'ni server tasdiqlaydi
+  memberController.verifyAuth,
+  paymentController.confirmToss,
+);
+router.post(
+  "/payment/paypal/capture", // PayPal'da tasdiqlangan to'lovni yechish
+  memberController.verifyAuth,
+  paymentController.capturePaypal,
+);
+router.post("/payment/payme", paymentController.paymeRpc); // Payme Merchant API (Basic auth)
 
 /** Favorite **/
 router.get(

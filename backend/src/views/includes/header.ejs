@@ -1,25 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="<%= lang %>">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/css/main.css" />
-    <title>Bloom Market · Admin</title>
+    <title>EfelB · <%= t("adminPanel") %></title>
   </head>
-  <body>
-    <header class="topbar">
-      <a class="brand" href="/admin"><img src="/img/favicon.svg" alt="" /> Bloom Market <small>Admin</small></a>
-      <% if (typeof member !== "undefined" && member) { %>
-      <nav class="admin-nav">
-        <a href="/admin/product/all">Flowers</a>
-        <a href="/admin/user/all">Users</a>
-        <a class="logout" href="/admin/logout">Logout</a>
+  <body class="<%= locals.member ? 'with-sidebar' : 'auth' %>" data-confirm="<%= t('confirmDelete') %>" data-failed="<%= t('updateFailed') %>">
+    <% const langSwitch = () => { %>
+      <nav class="lang-switch" aria-label="<%= t('language') %>">
+        <a href="/admin/lang/en?back=<%= encodeURIComponent(currentUrl) %>" class="<%= lang === 'en' ? 'active' : '' %>" lang="en" <%- lang === 'en' ? 'aria-current="true"' : '' %>>EN</a>
+        <a href="/admin/lang/ko?back=<%= encodeURIComponent(currentUrl) %>" class="<%= lang === 'ko' ? 'active' : '' %>" lang="ko" <%- lang === 'ko' ? 'aria-current="true"' : '' %>>한국어</a>
       </nav>
-      <% } %>
-    </header>
+    <% } %>
+    <% if (locals.member) {
+      const path = locals.currentPath || "";
+      const links = [
+        ["/admin/dashboard", "dashboard", "grid"],
+        ["/admin/order/all", "orders", "bag"],
+        ["/admin/product/all", "flowers", "flower"],
+        ["/admin/user/all", "users", "users"],
+      ];
+      const current = links.find(([href]) => path.startsWith(href)) || links[0];
+    %>
+    <aside class="sidebar">
+      <a class="sidebar-header" href="/admin/dashboard"><img src="/img/favicon.svg" alt="" /> EfelB</a>
+      <nav aria-label="<%= t('adminPanel') %>">
+        <ul class="sidebar-menu">
+          <% links.forEach(([href, key, icon]) => { %>
+          <li><a href="<%= href %>" class="<%= current[0] === href ? 'active' : '' %>" <%- current[0] === href ? 'aria-current="page"' : '' %>><%- include('icon', { name: icon }) %> <%= t(key) %></a></li>
+          <% }) %>
+          <li class="sidebar-sep"><a href="/" target="_blank" rel="noopener"><%- include('icon', { name: "site" }) %> <%= t("toSite") %></a></li>
+          <li><a href="/admin/logout"><%- include('icon', { name: "logout" }) %> <%= t("logout") %></a></li>
+        </ul>
+      </nav>
+    </aside>
+    <div class="main-content">
+      <header class="top-navbar">
+        <h1><%= t(current[1]) %></h1>
+        <div class="top-actions">
+          <% langSwitch() %>
+          <div class="admin-profile">
+            <% if (locals.member.memberImage) { %><img src="/<%= locals.member.memberImage %>" alt="" /><% } else { %><span class="avatar"><%= locals.member.memberNick[0].toUpperCase() %></span><% } %>
+            <div><strong><%= locals.member.memberNick %></strong><small><%= t("headAdmin") %></small></div>
+          </div>
+        </div>
+      </header>
+    <% } else { %>
+    <div class="auth-content">
+      <div class="auth-top">
+        <a class="auth-brand" href="/admin"><img src="/img/favicon.svg" alt="" /> EfelB</a>
+        <% langSwitch() %>
+      </div>
+    <% } %>

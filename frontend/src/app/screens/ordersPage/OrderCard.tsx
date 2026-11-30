@@ -11,12 +11,13 @@ interface OrderCardProps {
   contact?: Member; // florist for the buyer, customer for the florist
   contactLabel: TextKey;
   actions?: ReactNode;
+  footer?: ReactNode; // extra row under the card (e.g. payment buttons)
 }
 
 const STATUS_COLOR = { PAUSE: "warning", PROCESS: "info", FINISH: "success", DELETE: "default" } as const;
 
 export default function OrderCard(props: OrderCardProps) {
-  const { order, contact, contactLabel, actions } = props;
+  const { order, contact, contactLabel, actions, footer } = props;
   const { t, lang } = useGlobals();
 
   return (
@@ -73,6 +74,12 @@ export default function OrderCard(props: OrderCardProps) {
           {actions}
         </Stack>
       </Stack>
+      {footer && (
+        <>
+          <Divider />
+          <Box sx={{ px: 2.5, py: 2, bgcolor: "background.default" }}>{footer}</Box>
+        </>
+      )}
     </Box>
   );
 }

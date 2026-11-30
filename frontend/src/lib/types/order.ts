@@ -1,6 +1,7 @@
 import { OrderStatus } from "../enums/order.enum";
 import { Product } from "./product";
 import { Member } from "./member";
+import { Payment } from "./payment";
 
 export interface OrderItem {
   _id: string;
@@ -26,6 +27,7 @@ export interface Order {
   productData: Product[];
   memberData?: Member; // buyer (seller view)
   sellerData?: Member; // florist (buyer view)
+  paymentData?: Payment[]; // successful payment (buyer view), empty = unpaid
 }
 
 export interface OrderItemInput {

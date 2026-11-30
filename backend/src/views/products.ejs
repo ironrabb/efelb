@@ -1,38 +1,35 @@
 <%- include('includes/header') %>
-<main class="container">
-  <div class="heading">
-    <div><p class="eyebrow">Moderation</p><h1>Flowers</h1></div>
-    <span class="count"><%= products.length %></span>
+<section class="table-card">
+  <div class="card-head">
+    <h2><%= t("allFlowers") %></h2>
+    <span class="count" id="flower-count"><%= products.length %></span>
   </div>
-  <% if (!products.length) { %><p class="empty">No flowers yet.</p><% } %>
-  <table class="table">
-    <thead>
-      <tr><th>Flower</th><th>Seller</th><th>Collection</th><th>Price</th><th>Stock</th><th>Views</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <% products.forEach((product) => { %>
-      <tr>
-        <td class="flower">
-          <% if (product.productImages[0]) { %><img src="/<%= product.productImages[0] %>" alt="" /><% } %>
-          <strong><%= product.productName %></strong>
-        </td>
-        <td><%= product.memberId ? product.memberId.memberNick : "—" %></td>
-        <td><%= product.productCollection %></td>
-        <td>₩<%= Number(product.productPrice).toLocaleString("en-US") %></td>
-        <td><%= product.productLeftCount %></td>
-        <td><%= product.productViews %></td>
-        <td>
-          <span class="status status-<%= product.productStatus.toLowerCase() %>"><%= product.productStatus %></span>
-          <select class="status-select" data-url="/admin/product/<%= product._id %>" data-field="productStatus" aria-label="Change status">
-            <option value="">Change…</option>
-            <option value="PROCESS">Approve / show</option>
-            <option value="BLOCK">Block</option>
-            <option value="DELETE">Delete</option>
-          </select>
-        </td>
-      </tr>
-      <% }) %>
-    </tbody>
-  </table>
-</main>
+  <% if (!products.length) { %><p class="empty"><%= t("noFlowersYet") %></p><% } else { %>
+  <input type="search" class="admin-search" placeholder="<%= t('searchFlowers') %>" aria-label="<%= t('search') %>: <%= t('flowers') %>" data-table="#flower-table" data-count="#flower-count" data-empty="#flower-empty" />
+  <p class="empty" id="flower-empty" hidden><%= t("noFlowerMatch") %></p>
+  <div class="table-responsive">
+    <table class="table" id="flower-table">
+      <thead>
+        <tr><th><%= t("colFlower") %></th><th><%= t("colCategory") %></th><th><%= t("colPrice") %></th><th><%= t("colStock") %></th><th><%= t("colViews") %></th><th><%= t("colStatus") %></th><th><%= t("colActions") %></th></tr>
+      </thead>
+      <tbody>
+        <% products.forEach((product) => { %>
+        <tr data-search="<%= [product.productName, product.memberId ? product.memberId.memberNick : '', product.memberId ? product.memberId.memberPhone : '', product.productCollection, product.productStatus, t('st_' + product.productStatus)].join(' ').toLowerCase() %>">
+          <td class="flower">
+            <% if (product.productImages[0]) { %><img src="/<%= product.productImages[0] %>" alt="" /><% } %>
+            <span><strong><%= product.productName %></strong><small><%= product.memberId ? product.memberId.memberNick : "—" %></small></span>
+          </td>
+          <td><%= product.productCollection %></td>
+          <td>₩<%= Number(product.productPrice).toLocaleString("en-US") %></td>
+          <td><%= t("pcs", { n: product.productLeftCount }) %></td>
+          <td><%= product.productViews %></td>
+          <td><%- include('includes/status', { value: product.productStatus }) %></td>
+          <td><%- include('includes/flower-actions', { product }) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
 <%- include('includes/footer') %>

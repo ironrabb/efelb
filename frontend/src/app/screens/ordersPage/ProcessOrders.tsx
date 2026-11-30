@@ -1,5 +1,6 @@
 import React from "react";
-import { Button, Stack } from "@mui/material";
+import { Button, Chip, Stack } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { createSelector } from "@reduxjs/toolkit";
 import { retrieveProcessOrders } from "./selector";
@@ -31,9 +32,17 @@ export default function ProcessOrders(props: ProcessOrdersProps) {
           contact={order.sellerData}
           contactLabel="seller"
           actions={
-            <Button variant="contained" color="secondary" onClick={() => onUpdate(order._id, OrderStatus.FINISH)}>
-              {t("received")}
-            </Button>
+            // Unpaid: only "Pay". "I received it" appears after payment (backend enforces this too).
+            order.paymentData?.length ? (
+              <Stack direction="row" spacing={1} alignItems="center">
+                <Chip color="success" variant="outlined" label={t("paid")} />
+                <Button variant="contained" color="secondary" onClick={() => onUpdate(order._id, OrderStatus.FINISH)}>
+                  {t("received")}
+                </Button>
+              </Stack>
+            ) : (
+              <Button component={RouterLink} to="/payments" variant="contained">{t("pay")}</Button>
+            )
           }
         />
       ))}

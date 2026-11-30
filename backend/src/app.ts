@@ -24,10 +24,13 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        "script-src": ["'self'", "'unsafe-inline'"],
+        // Payments: Toss Payments SDK/window and PayPal buttons load from their own domains.
+        "script-src": ["'self'", "'unsafe-inline'", "https://js.tosspayments.com", "https://*.paypal.com"],
+        "frame-src": ["'self'", "https://*.tosspayments.com", "https://*.paypal.com"],
+        "connect-src": ["'self'", "https://*.tosspayments.com", "https://*.paypal.com"],
         "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
-        "img-src": ["'self'", "data:", "blob:"],
+        "img-src": ["'self'", "data:", "blob:", "https://*.paypal.com", "https://*.paypalobjects.com"],
       },
     },
   }),

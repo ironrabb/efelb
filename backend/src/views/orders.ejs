@@ -1,0 +1,84 @@
+<%- include('includes/header') %>
+<% const won = (value) => "₩" + Number(value).toLocaleString("en-US");
+   const shortId = (id) => "#" + String(id).slice(-6).toUpperCase(); %>
+
+<section class="table-card">
+  <div class="card-head">
+    <h2><%= t("ordersByUser") %></h2>
+    <span class="count"><%= customers.length %></span>
+  </div>
+  <% if (!customers.length) { %><p class="empty"><%= t("noOrdersYet") %></p><% } else { %>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr><th><%= t("colUser") %></th><th><%= t("colTotal") %></th><th><%= t("ord_PAUSE") %></th><th><%= t("ord_PROCESS") %></th><th><%= t("ord_FINISH") %></th><th><%= t("ord_DELETE") %></th><th><%= t("spent") %></th><th></th></tr>
+      </thead>
+      <tbody>
+        <% customers.forEach((row) => { const m = row.member || {}; %>
+        <tr>
+          <td class="flower">
+            <% if (m.memberImage) { %><img class="round" src="/<%= m.memberImage %>" alt="" /><% } else { %><span class="avatar"><%= (m.memberNick || "?")[0].toUpperCase() %></span><% } %>
+            <span><strong><%= m.memberNick || t("deletedUser") %></strong><small class="mono">ID: <%= row.memberId %></small><small><%= m.memberPhone || "" %></small></span>
+          </td>
+          <td><strong><%= row.total %></strong></td>
+          <td><%= row.PAUSE %></td>
+          <td><%= row.PROCESS %></td>
+          <td><%= row.FINISH %></td>
+          <td><%= row.DELETE %></td>
+          <td><%= won(row.spent) %></td>
+          <td><button type="button" class="button small ghost" data-fill-search="#order-search" data-value="<%= row.memberId %>"><%= t("theirOrders") %></button></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+
+<section class="table-card">
+  <div class="card-head">
+    <h2><%= t("allOrders") %></h2>
+    <span class="count" id="order-count"><%= orders.length %></span>
+  </div>
+  <% if (!orders.length) { %><p class="empty"><%= t("noOrdersYet") %></p><% } else { %>
+  <input type="search" id="order-search" class="admin-search" placeholder="<%= t('searchOrders') %>" aria-label="<%= t('search') %>: <%= t('orders') %>" data-table="#order-table" data-count="#order-count" data-empty="#order-empty" />
+  <p class="empty" id="order-empty" hidden><%= t("noOrderMatch") %></p>
+  <div class="table-responsive">
+    <table class="table" id="order-table">
+      <thead>
+        <tr><th><%= t("colOrder") %></th><th><%= t("colCustomer") %></th><th><%= t("colFlorist") %></th><th><%= t("colFlowers") %></th><th><%= t("colAmount") %></th><th><%= t("colStatusAction") %></th></tr>
+      </thead>
+      <tbody>
+        <% orders.forEach((order) => {
+             const buyer = order.memberData || {};
+             const seller = order.sellerData || {};
+             const lines = order.orderItems.map((item) => {
+               const product = order.productData.find((p) => String(p._id) === String(item.productId));
+               return { name: product ? product.productName : t("deletedFlower"), qty: item.itemQuantity };
+             });
+        %>
+        <tr data-search="<%= [order._id, shortId(order._id), order.memberId, buyer.memberNick, buyer.memberPhone, seller.memberNick, ...lines.map((l) => l.name), order.orderStatus, t('ord_' + order.orderStatus)].join(' ').toLowerCase() %>">
+          <td><strong class="mono"><%= shortId(order._id) %></strong><small class="sub"><%= new Date(order.createdAt).toLocaleDateString("en-CA") %></small><small class="sub"><%= new Date(order.createdAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) %></small></td>
+          <td><strong><%= buyer.memberNick || "—" %></strong><small class="sub"><%= buyer.memberPhone || "" %></small></td>
+          <td><%= seller.memberNick || "—" %></td>
+          <td class="wrap"><% lines.forEach((l) => { %><div><%= l.name %> <span class="sub-inline">× <%= l.qty %></span></div><% }) %></td>
+          <td><strong><%= won(order.orderTotal) %></strong><small class="sub"><%= t("delivery", { v: order.orderDelivery ? won(order.orderDelivery) : t("free") }) %></small></td>
+          <td class="stack">
+            <%- include('includes/status', { value: order.orderStatus, kind: "order" }) %>
+            <% if (order.orderStatus !== "DELETE") { %>
+            <select class="status-select" data-url="/admin/order/<%= order._id %>" data-field="orderStatus" aria-label="<%= shortId(order._id) %>: <%= t('changeStatus') %>">
+              <option value=""><%= t("change") %></option>
+              <% [["PAUSE", t("ord_PAUSE")], ["PROCESS", t("ord_PROCESS")], ["FINISH", t("ord_FINISH")], ["DELETE", t("cancelOrder")]].forEach(([value, label]) => { if (value !== order.orderStatus) { %>
+              <option value="<%= value %>"><%= label %></option>
+              <% } }) %>
+            </select>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('includes/footer') %>

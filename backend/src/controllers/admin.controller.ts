@@ -6,19 +6,46 @@ import { AdminRequest, LoginInput, MemberInput } from "../libs/types/member";
 import { MemberType } from "../libs/enums/member.enum";
 import Errors, { HttpCode, Message } from "../libs/Errors";
 import { cookieOptions } from "./member.controller";
+import ProductService from "../models/Product.service";
+import OrderService from "../models/Order.service";
+import { ProductStatus } from "../libs/enums/product.enum";
+import { adminT, parseAdminLang } from "../libs/admin-i18n";
 
 const memberService = new MemberService();
 const authService = new AuthService();
+const productService = new ProductService();
+const orderService = new OrderService();
 
-const alertAndGo = (res: Response, err: unknown, url: string) => {
+export const alertAndGo = (res: Response, err: unknown, url: string) => {
   const message =
     err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+  const text = res.locals.t ? res.locals.t(message) : message;
   res.send(
-    `<script> alert("${message}"); window.location.replace('${url}') </script>`,
+    `<script> alert(${JSON.stringify(text)}); window.location.replace('${url}') </script>`,
   );
 };
 
 const adminController: T = {};
+/** MIDDLEWARE: admin language (EN / KO) from the "adminLang" cookie → res.locals.t for every view. */
+adminController.useLanguage = (req: Request, res: Response, next: NextFunction) => {
+  const lang = parseAdminLang(req.cookies["adminLang"]);
+  res.locals.lang = lang;
+  res.locals.t = adminT(lang);
+  res.locals.currentUrl = req.originalUrl; // header.ejs: language links come back here
+  next();
+};
+
+adminController.setLanguage = (req: Request<{ lang: string }>, res: Response) => {
+  res.cookie("adminLang", parseAdminLang(req.params.lang), {
+    maxAge: 365 * 86400 * 1000,
+    sameSite: "lax",
+  });
+  // ?back= comes from our own link (helmet sends no Referer); only /admin paths, so no open redirect.
+  const back = req.query.back;
+  const safe = typeof back === "string" && /^\/admin(\/|\?|$)/.test(back) && !back.includes("..");
+  res.redirect(safe ? back : "/admin");
+};
+
 adminController.goHome = (req: Request, res: Response) => {
   try {
     console.log("goHome");
@@ -59,7 +86,7 @@ adminController.processSignup = async (req: AdminRequest, res: Response) => {
     const token = await authService.createToken(result);
 
     res.cookie("accessToken", token, cookieOptions(req));
-    res.redirect("/admin/product/all");
+    res.redirect("/admin/dashboard");
   } catch (err) {
     console.log("Error, processSignup:", err);
     alertAndGo(res, err, "/admin/signup");
@@ -74,7 +101,7 @@ adminController.processLogin = async (req: AdminRequest, res: Response) => {
     const token = await authService.createToken(result);
 
     res.cookie("accessToken", token, cookieOptions(req));
-    res.redirect("/admin/product/all");
+    res.redirect("/admin/dashboard");
   } catch (err) {
     console.log("Error, processLogin:", err);
     alertAndGo(res, err, "/admin/login");
@@ -107,11 +134,37 @@ adminController.verifyAdmin = async (
       throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED);
 
     req.member = member;
-    res.locals.member = member;
+    res.locals.member = member; // header.ejs: sidebar + profile
+    res.locals.currentPath = req.baseUrl + req.path; // header.ejs: active menu item
     next();
   } catch (err) {
     console.log("Error, verifyAdmin:", err);
     alertAndGo(res, err, "/admin/login");
+  }
+};
+
+adminController.getDashboard = async (req: Request, res: Response) => {
+  try {
+    console.log("getDashboard");
+    // shortcut: counts from the full lists (fine for hundreds of rows); switch to countDocuments when they grow.
+    const [products, users, orderStats] = await Promise.all([
+      productService.getAllProducts(),
+      memberService.getUsers(),
+      orderService.getAdminStats(),
+    ]);
+
+    res.render("dashboard", {
+      stats: {
+        flowers: products.length,
+        pending: products.filter((ele) => ele.productStatus === ProductStatus.PENDING).length,
+        users: users.length,
+        ...orderStats,
+      },
+      latest: products.slice(0, 6), // already sorted newest first
+    });
+  } catch (err) {
+    console.log("Error, getDashboard:", err);
+    res.redirect("/admin/login");
   }
 };
 

@@ -1,5 +1,5 @@
 {
-  "name": "bloom-market-backend",
+  "name": "efelb-backend",
   "version": "1.0.0",
   "private": true,
   "description": "Flower marketplace backend (Express + MongoDB)",

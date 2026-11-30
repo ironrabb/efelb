@@ -1,0 +1,7 @@
+<%# Moderation dropdown for one flower (handled by /js/admin.js). Usage: include('flower-actions', { product }) %>
+<select class="status-select" data-url="/admin/product/<%= product._id %>" data-field="productStatus" aria-label="<%= product.productName %>: <%= t('changeStatus') %>">
+  <option value=""><%= t("change") %></option>
+  <option value="PROCESS"><%= t("approve") %></option>
+  <option value="BLOCK"><%= t("block") %></option>
+  <option value="DELETE"><%= t("delete") %></option>
+</select>

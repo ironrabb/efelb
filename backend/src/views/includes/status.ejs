@@ -1,0 +1,3 @@
+<%# Status badge with a translated label. Usage: include('status', { value }) or include('status', { value, kind: 'order' }) %>
+<% const isOrder = typeof kind !== "undefined" && kind === "order"; %>
+<span class="status status-<%= value.toLowerCase() %><%= isOrder ? ' order' : '' %>"><%= t((isOrder ? "ord_" : "st_") + value) %></span>

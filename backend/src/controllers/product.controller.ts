@@ -4,6 +4,7 @@ import { T } from "../libs/types/common";
 import ProductService from "../models/Product.service";
 import FavoriteService from "../models/Favorite.service";
 import Errors, { HttpCode, Message } from "../libs/Errors";
+import { alertAndGo } from "./admin.controller";
 import { ExtendedRequest } from "../libs/types/member";
 import {
   ProductInput,
@@ -191,11 +192,7 @@ productController.getAllProducts = async (req: Request, res: Response) => {
     res.render("products", { products: data });
   } catch (err) {
     console.log("Error, getAllProducts:", err);
-    const message =
-      err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
-    res.send(
-      `<script> alert("${message}"); window.location.replace('/admin') </script>`,
-    );
+    alertAndGo(res, err, "/admin");
   }
 };
 

@@ -14,6 +14,25 @@ export const config = {
   secretToken: required("SECRET_TOKEN"),
   sessionSecret: required("SESSION_SECRET"),
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB ?? 5),
+  /** Payment providers (test/sandbox by default). A method is offered only when its keys are set. */
+  payments: {
+    siteUrl: process.env.SITE_URL ?? "http://localhost:3001", // where Payme sends the buyer back
+    toss: {
+      clientKey: process.env.TOSS_CLIENT_KEY ?? "",
+      secretKey: process.env.TOSS_SECRET_KEY ?? "",
+      apiBase: process.env.TOSS_API_BASE ?? "https://api.tosspayments.com",
+    },
+    paypal: {
+      clientId: process.env.PAYPAL_CLIENT_ID ?? "",
+      secret: process.env.PAYPAL_CLIENT_SECRET ?? "",
+      apiBase: process.env.PAYPAL_API_BASE ?? "https://api-m.sandbox.paypal.com",
+    },
+    payme: {
+      merchantId: process.env.PAYME_MERCHANT_ID ?? "",
+      key: process.env.PAYME_KEY ?? "",
+      checkoutUrl: process.env.PAYME_CHECKOUT_URL ?? "https://test.paycom.uz",
+    },
+  },
 };
 
 export const AUTH_TIMER = 24; // hours

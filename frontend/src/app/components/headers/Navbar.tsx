@@ -36,8 +36,9 @@ export default function Navbar() {
   const links: [string, TextKey][] = [
     ["/", "home"],
     ["/products", "flowers"],
-    ...(authMember ? ([["/orders", "orders"]] as [string, TextKey][]) : []),
+    ...(authMember ? ([["/orders", "orders"], ["/payments", "payments"]] as [string, TextKey][]) : []),
     ...(isSeller ? ([["/seller", "sellerShop"]] as [string, TextKey][]) : []),
+    ...(authMember ? ([["/member-page", "myPage"]] as [string, TextKey][]) : []),
     ["/help", "help"],
   ];
 
@@ -75,7 +76,7 @@ export default function Navbar() {
             </Box>
           </Box>
 
-          <Stack direction="row" spacing={0.5} alignItems="center" component="nav" sx={{ display: { xs: "none", md: "flex" }, flexGrow: 1 }}>
+          <Stack direction="row" spacing={0.5} alignItems="center" component="nav" sx={{ display: { xs: "none", lg: "flex" }, flexGrow: 1 }}>
             {links.map(([to, key]) => (
               <Button
                 key={to}
@@ -90,7 +91,7 @@ export default function Navbar() {
             ))}
             <Basket sx={{ ml: 1 }} />
           </Stack>
-          <Box sx={{ flexGrow: { xs: 1, md: 0 } }} />
+          <Box sx={{ flexGrow: { xs: 1, lg: 0 } }} />
 
           <ToggleButtonGroup
             size="small"
@@ -108,7 +109,7 @@ export default function Navbar() {
           </ToggleButtonGroup>
 
           {/* Phones: nav links live in the hamburger menu, basket stays in the bar. */}
-          <Basket sx={{ display: { xs: "inline-flex", md: "none" } }} />
+          <Basket sx={{ display: { xs: "inline-flex", lg: "none" } }} />
 
           {authMember ? (
             <IconButton
@@ -138,7 +139,7 @@ export default function Navbar() {
           <IconButton
             aria-label={t("menu")}
             onClick={(e) => setMenuAnchor(e.currentTarget)}
-            sx={{ display: { xs: "inline-flex", md: "none" } }}
+            sx={{ display: { xs: "inline-flex", lg: "none" } }}
           >
             <MenuIcon />
           </IconButton>
@@ -170,9 +171,6 @@ export default function Navbar() {
         <Divider />
         {authMember
           ? [
-              <MenuItem key="me" component={RouterLink} to="/member-page" onClick={() => setMenuAnchor(null)}>
-                {t("myPage")}
-              </MenuItem>,
               <MenuItem key="out" onClick={() => { setMenuAnchor(null); handleLogoutRequest(); }}>
                 {t("logout")}
               </MenuItem>,
