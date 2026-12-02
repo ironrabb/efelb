@@ -3,16 +3,19 @@ import typography from "./typography";
 import { cardShadow, dialogShadow } from "./shadow";
 
 /**
- * LIGHT THEME — warm paper surfaces, ink text, terracotta accent, sage secondary.
+ * LIGHT THEME — warm cream surfaces, soft ink text, sage green accent, deep olive secondary.
+ * primary.main on white text = 5.4:1 (AA); the lighter heading sage is used only for large text.
  */
+export const HEADING_SAGE = "#6f7c55";
+
 const theme = createTheme({
   palette: {
     mode: "light",
-    primary: { main: "#c2410c", dark: "#9a3412", light: "#fb923c", contrastText: "#ffffff" },
-    secondary: { main: "#4d6b57", dark: "#3a5242", light: "#e3ebe5", contrastText: "#ffffff" },
-    background: { default: "#faf6f2", paper: "#ffffff" },
-    text: { primary: "#1f1a17", secondary: "#6f6660" },
-    divider: "#ebe3dc",
+    primary: { main: "#5c6b42", dark: "#4a5735", light: "#a9b48f", contrastText: "#ffffff" },
+    secondary: { main: "#3f4a31", dark: "#2f3825", light: "#e7eadf", contrastText: "#ffffff" },
+    background: { default: "#f4f0e8", paper: "#fbf9f4" },
+    text: { primary: "#2a2a24", secondary: "#6d6a5f" },
+    divider: "#e3ddd0",
     success: { main: "#15803d" },
     warning: { main: "#b45309" },
     error: { main: "#b91c1c" },
@@ -23,7 +26,7 @@ const theme = createTheme({
     MuiCssBaseline: {
       styleOverrides: {
         body: { minWidth: 320 },
-        "::selection": { backgroundColor: "#fed7aa" },
+        "::selection": { backgroundColor: "#dfe4d2" },
         "@media (prefers-reduced-motion: reduce)": {
           "*": { transition: "none !important", animation: "none !important" },
         },
@@ -39,7 +42,7 @@ const theme = createTheme({
       defaultProps: { elevation: 0 },
       styleOverrides: {
         root: {
-          border: "1px solid #ebe3dc",
+          border: "1px solid #e3ddd0",
           borderRadius: 16,
           transition: "box-shadow 180ms ease, transform 180ms ease",
         },
@@ -47,7 +50,7 @@ const theme = createTheme({
     },
     MuiChip: { styleOverrides: { root: { fontWeight: 500 } } },
     MuiOutlinedInput: {
-      styleOverrides: { root: { backgroundColor: "#ffffff", borderRadius: 12 } },
+      styleOverrides: { root: { backgroundColor: "#fbf9f4", borderRadius: 999 } }, // pill fields like the design
     },
     MuiDialog: {
       styleOverrides: { paper: { borderRadius: 20, boxShadow: dialogShadow } },

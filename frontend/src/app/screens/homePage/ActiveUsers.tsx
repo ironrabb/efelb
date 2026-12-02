@@ -6,6 +6,7 @@ import { retrieveTopUsers } from "./selector";
 import { useGlobals } from "../../hooks/useGlobals";
 import { MemberType } from "../../../lib/enums/member.enum";
 import { imageUrl } from "../../../lib/config";
+import { display } from "../../MaterialTheme/typography";
 
 /** REDUX SELECTOR **/
 const topUsersRetriever = createSelector(retrieveTopUsers, (topUsers) => ({ topUsers }));
@@ -54,7 +55,7 @@ export default function ActiveUsers() {
           >
             <Typography
               aria-label={`#${index + 1}`}
-              sx={{ position: "absolute", top: 10, left: 14, fontFamily: "Fraunces, serif", fontWeight: 600, fontSize: 20, color: index === 0 ? "primary.main" : "text.secondary" }}
+              sx={{ position: "absolute", top: 10, left: 14, fontFamily: display, fontSize: 24, color: index === 0 ? "primary.main" : "text.secondary" }}
             >
               {index + 1}
             </Typography>

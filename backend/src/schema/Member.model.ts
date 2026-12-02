@@ -53,4 +53,10 @@ const memberSchema = new Schema(
   { timestamps: true }, // updatedAt, createdAt
 );
 
+// Only one ADMIN may exist: the database rejects a second one even if two signups race.
+memberSchema.index(
+  { memberType: 1 },
+  { unique: true, partialFilterExpression: { memberType: MemberType.ADMIN } },
+);
+
 export default mongoose.model("Member", memberSchema);

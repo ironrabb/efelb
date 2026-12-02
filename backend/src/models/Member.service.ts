@@ -56,6 +56,8 @@ class MemberService {
       return member as unknown as Member;
     } catch (err: any) {
       console.error("Error, model:createMember:", err);
+      if (err?.code === 11000 && err?.keyPattern?.memberType)
+        throw new Errors(HttpCode.FORBIDDEN, Message.ADMIN_EXISTS);
       if (err?.code === 11000)
         throw new Errors(HttpCode.CONFLICT, Message.USED_NICK_PHONE);
       throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
@@ -183,11 +185,13 @@ class MemberService {
   }
 
   /** SSR */
+  public async adminExists(): Promise<boolean> {
+    return !!(await this.memberModel.exists({ memberType: MemberType.ADMIN }).exec());
+  }
+
   public async processSignup(input: MemberInput): Promise<Member> {
-    const exist = await this.memberModel
-      .exists({ memberType: MemberType.ADMIN })
-      .exec();
-    if (exist) throw new Errors(HttpCode.FORBIDDEN, Message.ADMIN_EXISTS);
+    if (await this.adminExists())
+      throw new Errors(HttpCode.FORBIDDEN, Message.ADMIN_EXISTS);
 
     this.validateSignup(input);
     return await this.createMember({ ...input, memberType: MemberType.ADMIN });

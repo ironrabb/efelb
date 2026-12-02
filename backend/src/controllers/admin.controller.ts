@@ -46,19 +46,20 @@ adminController.setLanguage = (req: Request<{ lang: string }>, res: Response) =>
   res.redirect(safe ? back : "/admin");
 };
 
-adminController.goHome = (req: Request, res: Response) => {
+adminController.goHome = async (req: Request, res: Response) => {
   try {
     console.log("goHome");
-    res.render("home");
+    res.render("home", { adminExists: await memberService.adminExists() });
   } catch (err) {
     console.log("Error, goHome:", err);
     res.redirect("/admin/login");
   }
 };
 
-adminController.getSignup = (req: Request, res: Response) => {
+adminController.getSignup = async (req: Request, res: Response) => {
   try {
     console.log("getSignup");
+    if (await memberService.adminExists()) return res.redirect("/admin/login");
     res.render("signup");
   } catch (err) {
     console.log("Error, getSignup:", err);

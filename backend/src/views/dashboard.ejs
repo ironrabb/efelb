@@ -2,22 +2,22 @@
 <% const won = (value) => "₩" + Number(value).toLocaleString("en-US"); %>
 <section class="stats" aria-label="<%= t('dashboard') %>">
   <a class="stat-card" href="/admin/product/all">
-    <span class="stat-icon icon-yellow"><%- include('includes/icon', { name: "flower" }) %></span>
+    <span class="stat-icon icon-sage"><%- include('includes/icon', { name: "flower" }) %></span>
     <strong><%= stats.flowers %></strong>
     <p><%= t("totalFlowers") %><% if (stats.pending) { %> · <b><%= t("awaitingReview", { n: stats.pending }) %></b><% } %></p>
   </a>
   <a class="stat-card" href="/admin/order/all">
-    <span class="stat-icon icon-teal"><%- include('includes/icon', { name: "bag" }) %></span>
+    <span class="stat-icon icon-lilac"><%- include('includes/icon', { name: "bag" }) %></span>
     <strong><%= stats.newOrders %></strong>
     <p><%= t("newOrders7") %></p>
   </a>
   <a class="stat-card" href="/admin/user/all">
-    <span class="stat-icon icon-red"><%- include('includes/icon', { name: "users" }) %></span>
+    <span class="stat-icon icon-clay"><%- include('includes/icon', { name: "users" }) %></span>
     <strong><%= stats.users %></strong>
     <p><%= t("registered") %></p>
   </a>
   <div class="stat-card">
-    <span class="stat-icon icon-purple"><%- include('includes/icon', { name: "money" }) %></span>
+    <span class="stat-icon icon-gold"><%- include('includes/icon', { name: "money" }) %></span>
     <strong><%= won(stats.revenue) %></strong>
     <p><%= t("revenue30") %></p>
   </div>
