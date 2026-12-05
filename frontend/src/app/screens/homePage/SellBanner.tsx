@@ -11,7 +11,7 @@ export default function SellBanner() {
   return (
     <Box
       component="section"
-      sx={{ bgcolor: "secondary.main", color: "secondary.contrastText", borderRadius: 5, px: { xs: 3, md: 6 }, py: { xs: 4, md: 6 } }}
+      sx={{ bgcolor: "rgba(255,255,255,0.04)", border: 1, borderColor: "divider", borderRadius: 5, px: { xs: 3, md: 6 }, py: { xs: 4, md: 6 } }}
     >
       <Stack direction={{ xs: "column", md: "row" }} spacing={3} justifyContent="space-between" alignItems={{ md: "center" }}>
         <Box sx={{ maxWidth: 560 }}>
@@ -21,11 +21,11 @@ export default function SellBanner() {
           <Typography sx={{ mt: 1.5, opacity: 0.88 }}>{t("sellBody")}</Typography>
         </Box>
         {isSeller ? (
-          <Button component={RouterLink} to="/seller" variant="contained" size="large" sx={{ bgcolor: "background.paper", color: "secondary.dark", "&:hover": { bgcolor: "secondary.light" }, flexShrink: 0 }}>
+          <Button component={RouterLink} to="/seller" variant="contained" size="large" sx={{ flexShrink: 0 }}>
             {t("sellerShop")}
           </Button>
         ) : (
-          <Button onClick={() => setAuthOpen("signup")} variant="contained" size="large" sx={{ bgcolor: "background.paper", color: "secondary.dark", "&:hover": { bgcolor: "secondary.light" }, flexShrink: 0 }}>
+          <Button onClick={() => setAuthOpen("signup")} variant="contained" size="large" sx={{ flexShrink: 0 }}>
             {t("startSelling")}
           </Button>
         )}

@@ -1,32 +1,19 @@
 import React from "react";
-import { Box, Container, Stack, Typography } from "@mui/material";
+import { Box, Button, Container, Stack, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router-dom";
 import { useGlobals } from "../../hooks/useGlobals";
-import { PillSearch } from "../../components/headers/Navbar";
-import { HEADING_SAGE } from "../../MaterialTheme";
+import { script } from "../../MaterialTheme/typography";
 
-/** Thin outline flowers drawn for the background (decorative only). */
-function LineFlowers(props: { sx?: object }) {
-  const flower = (x: number, y: number, r: number) => (
-    <g transform={`translate(${x} ${y})`}>
-      {[0, 72, 144, 216, 288].map((a) => (
-        <ellipse key={a} cx="0" cy={-r} rx={r * 0.55} ry={r} transform={`rotate(${a})`} />
-      ))}
-      <circle r={r * 0.22} />
-    </g>
-  );
-  return (
-    <Box
-      component="svg"
-      viewBox="0 0 360 320"
-      aria-hidden
-      sx={{ position: "absolute", pointerEvents: "none", fill: "none", stroke: "#cdc3b1", strokeWidth: 1.1, ...props.sx }}
-    >
-      <path d="M95 140 C 110 210, 90 260, 60 318 M95 200 C 130 190, 150 205, 160 230 C 130 232, 110 222, 95 200" />
-      <path d="M230 175 C 240 230, 230 270, 215 318 M232 235 C 205 228, 190 238, 182 258 C 205 262, 222 254, 232 235" />
-      {flower(95, 120, 26)}
-      {flower(232, 152, 22)}
-      {flower(170, 60, 15)}
-    </Box>
+/** "Give *flowers*" → the starred word in the handwritten accent font. */
+function withScript(text: string) {
+  return text.split("*").map((part, i) =>
+    i % 2 ? (
+      <Box key={i} component="span" sx={{ fontFamily: script, fontSize: "1.3em", lineHeight: 0.8 }}>
+        {part}
+      </Box>
+    ) : (
+      part
+    ),
   );
 }
 
@@ -39,56 +26,35 @@ export default function Hero() {
       sx={{
         position: "relative",
         overflow: "hidden",
-        minHeight: { md: "min(calc(100vh - 80px), 760px)" },
+        minHeight: { xs: 520, md: "min(calc(100vh - 80px), 640px)" },
         display: "flex",
-        flexDirection: { xs: "column", md: "row" }, // phones: text first, photo below
-        alignItems: { md: "center" },
-        // soft window light from the left + shadow falling on the wall at the top right
-        background:
-          "radial-gradient(ellipse 60% 70% at 88% 8%, rgba(120,104,78,0.16), transparent 60%)," +
-          "linear-gradient(112deg, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0) 42%)," +
-          "#efe9de",
+        alignItems: "center",
+        // full-bleed photo, darkened on the left so the text reads, fading into the page at the bottom
+        backgroundImage: {
+          // phones: the text spans the whole photo, so darken all of it
+          xs: "linear-gradient(180deg, rgba(38,50,40,0.6) 0%, rgba(38,50,40,0.7) 70%, #34453a 100%), url(/img/hero-bouquet.jpg)",
+          md:
+            "linear-gradient(90deg, rgba(38,50,40,0.85) 0%, rgba(38,50,40,0.5) 45%, rgba(38,50,40,0.05) 75%)," +
+            "linear-gradient(180deg, transparent 70%, #34453a 100%)," +
+            "url(/img/hero-bouquet.jpg)",
+        },
+        backgroundSize: "cover",
+        backgroundPosition: { xs: "62% 40%", md: "50% 42%" },
       }}
     >
-      {/* Photo: flipped so the vase stands on the right; white background melts into the cream (multiply). */}
-      <Box
-        component="img"
-        src="/img/hero-vase.jpg"
-        alt=""
-        sx={{
-          position: { xs: "relative", md: "absolute" },
-          right: 0,
-          bottom: 0,
-          order: 2,
-          width: { xs: "100%", md: "62%" },
-          height: { xs: 320, md: "100%" },
-          objectFit: "cover",
-          objectPosition: "22% 72%",
-          transform: "scaleX(-1)",
-          filter: "brightness(1.07)", // photo backdrop → near white, so multiply turns it into the cream
-          mixBlendMode: "multiply",
-          // the mask flips with the image: "to right" here fades the visible LEFT edge
-          maskImage: { md: "linear-gradient(to right, #000 55%, transparent 100%)" },
-          WebkitMaskImage: { md: "linear-gradient(to right, #000 55%, transparent 100%)" },
-        }}
-      />
-      <LineFlowers sx={{ left: { xs: -40, md: 0 }, bottom: { xs: -40, md: -70 }, width: { xs: 240, md: 360 }, opacity: 0.8 }} />
-      <LineFlowers sx={{ right: -60, bottom: -90, width: 220, opacity: 0.5, display: { xs: "none", md: "block" } }} />
-
-      <Container sx={{ position: "relative", py: { xs: 7, md: 10 } }}>
+      <Container sx={{ position: "relative", py: { xs: 8, md: 10 } }}>
         <Stack spacing={3.5} sx={{ maxWidth: 560 }}>
-          <Typography
-            variant="h1"
-            sx={{ color: HEADING_SAGE, fontSize: { xs: "3rem", sm: "3.75rem", md: "5rem" }, lineHeight: 1 }}
-          >
-            {t("heroTitle")}
+          <Typography variant="h1" sx={{ fontSize: { xs: "2.25rem", sm: "2.75rem", md: "3.4rem" }, color: "#fff" }}>
+            {withScript(t("heroTitle"))}
             <br />
-            {t("heroTitle2")}
+            {withScript(t("heroTitle2"))}
           </Typography>
-          <Typography sx={{ color: "text.primary", fontSize: 16, maxWidth: 420, lineHeight: 1.6 }}>
-            {t("heroBody")}
-          </Typography>
-          <PillSearch placeholder={t("heroCta")} label={t("search")} width={{ xs: "100%", sm: 320 }} />
+          <Typography sx={{ color: "rgba(255,255,255,0.88)", maxWidth: 420 }}>{t("heroBody")}</Typography>
+          <Box>
+            <Button component={RouterLink} to="/products" variant="contained" size="large" sx={{ px: 4, py: 1.5 }}>
+              {t("heroCta")}
+            </Button>
+          </Box>
         </Stack>
       </Container>
     </Box>

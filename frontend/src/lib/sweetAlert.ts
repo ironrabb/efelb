@@ -3,7 +3,7 @@ import axios from "axios";
 import { Messages } from "./config";
 import { translateError } from "./data/i18n";
 
-const ACCENT = "#5c6b42";
+const ACCENT = "#bb5420";
 
 /** Shows the backend Errors message ({code, message}) or a fallback. */
 export const sweetErrorHandling = async (err: unknown) => {

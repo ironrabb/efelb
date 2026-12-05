@@ -62,7 +62,7 @@ export default function ActiveUsers() {
             <Avatar
               src={user.memberImage ? imageUrl(user.memberImage) : undefined}
               alt={user.memberNick}
-              sx={{ width: 72, height: 72, fontSize: 28, bgcolor: index === 0 ? "primary.main" : "secondary.main" }}
+              sx={{ width: 72, height: 72, fontSize: 28, bgcolor: index === 0 ? "primary.main" : "secondary.main", color: "#1f2a22" }}
             >
               {user.memberNick[0]?.toUpperCase()}
             </Avatar>

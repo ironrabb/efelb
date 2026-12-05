@@ -65,7 +65,7 @@ export function PillSearch(props: { placeholder: string; label: string; width?: 
       <IconButton
         type="submit"
         aria-label={props.label}
-        sx={{ width: 34, height: 34, bgcolor: "primary.main", color: "primary.contrastText", "&:hover": { bgcolor: "primary.dark" } }}
+        sx={{ width: 34, height: 34, bgcolor: "primary.dark", color: "#fff", "&:hover": { bgcolor: "#a3461a" } }}
       >
         <ArrowForwardIcon sx={{ fontSize: 18 }} />
       </IconButton>
@@ -82,8 +82,8 @@ export default function Navbar() {
   const isSeller =
     authMember?.memberType === MemberType.SELLER ||
     authMember?.memberType === MemberType.ADMIN;
-  // Home is the logo, like the design.
   const links: [string, TextKey][] = [
+    ["/", "home"],
     ["/products", "flowers"],
     ...(authMember ? ([["/orders", "orders"], ["/payments", "payments"]] as [string, TextKey][]) : []),
     ...(isSeller ? ([["/seller", "sellerShop"]] as [string, TextKey][]) : []),
@@ -111,7 +111,7 @@ export default function Navbar() {
       position="sticky"
       color="inherit"
       elevation={0}
-      sx={{ bgcolor: "rgba(244,240,232,0.88)", backdropFilter: "blur(10px)" }}
+      sx={{ bgcolor: "rgba(38,50,40,0.86)", backdropFilter: "blur(10px)", borderBottom: 1, borderColor: "divider" }}
     >
       <Container>
         <Toolbar disableGutters sx={{ gap: { xs: 1, sm: 1.5 }, minHeight: { xs: 64, md: 80 } }}>
@@ -127,32 +127,31 @@ export default function Navbar() {
             </Box>
           </Box>
 
-          {/* Links separated by dots, like the design */}
           <Stack
             component="nav"
             direction="row"
             alignItems="center"
-            sx={{ display: { xs: "none", lg: "flex" }, flexGrow: 1, justifyContent: "center" }}
+            sx={{ display: { xs: "none", lg: "flex" }, flexGrow: 1, justifyContent: "center", gap: { lg: 2.5, xl: 3.5 } }}
           >
-            {links.map(([to, key], index) => (
-              <React.Fragment key={to}>
-                {index > 0 && <Box component="span" aria-hidden sx={{ width: 4, height: 4, borderRadius: "50%", bgcolor: "text.primary", mx: 1.25 }} />}
-                <Box
-                  component={NavLink}
-                  to={to}
-                  sx={{
-                    color: "text.primary",
-                    textDecoration: "none",
-                    fontSize: 15.5,
-                    py: 0.5,
-                    borderBottom: "1.5px solid transparent",
-                    "&:hover": { color: "primary.main" },
-                    "&.active": { color: "primary.main", borderBottomColor: "primary.main" },
-                  }}
-                >
-                  {t(key)}
-                </Box>
-              </React.Fragment>
+            {links.map(([to, key]) => (
+              <Box
+                key={to}
+                component={NavLink}
+                to={to}
+                end={to === "/"} // otherwise "/" matches every page and stays highlighted
+                sx={{
+                  color: "text.primary",
+                  textDecoration: "none",
+                  fontSize: { lg: 14.5, xl: 15.5 },
+                  whiteSpace: "nowrap", // "My shop" must not break onto two lines
+                  py: 0.5,
+                  borderBottom: "1.5px solid transparent",
+                  "&:hover": { color: "primary.main" },
+                  "&.active": { color: "primary.main", borderBottomColor: "primary.main" },
+                }}
+              >
+                {t(key)}
+              </Box>
             ))}
           </Stack>
           <Box sx={{ flexGrow: { xs: 1, lg: 0 } }} />
@@ -223,9 +222,6 @@ export default function Navbar() {
       </Menu>
 
       <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={() => setMenuAnchor(null)}>
-        <MenuItem component={RouterLink} to="/" onClick={() => setMenuAnchor(null)}>
-          {t("home")}
-        </MenuItem>
         {links.map(([to, key]) => (
           <MenuItem key={to} component={RouterLink} to={to} onClick={() => setMenuAnchor(null)}>
             {t(key)}

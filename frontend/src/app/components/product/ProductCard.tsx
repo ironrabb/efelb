@@ -76,8 +76,8 @@ export default function ProductCard(props: ProductCardProps) {
             position: "absolute",
             top: 10,
             right: 10,
-            bgcolor: "rgba(255,255,255,0.92)",
-            "&:hover": { bgcolor: "background.paper" },
+            bgcolor: "rgba(31,42,34,0.72)",
+            "&:hover": { bgcolor: "rgba(31,42,34,0.92)" },
           }}
         >
           {isFavorite ? <FavoriteIcon color="primary" /> : <FavoriteBorderIcon />}
@@ -91,10 +91,10 @@ export default function ProductCard(props: ProductCardProps) {
               onClick={() => onAdd(toCartItem(product))}
               disabled={!canAdd}
               sx={{
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
-                "&:hover": { bgcolor: "primary.dark" },
-                "&.Mui-disabled": { bgcolor: "rgba(255,255,255,0.92)" },
+                bgcolor: "primary.dark",
+                color: "#fff",
+                "&:hover": { bgcolor: "#a3461a" },
+                "&.Mui-disabled": { bgcolor: "rgba(31,42,34,0.72)" },
               }}
             >
               <AddShoppingCartIcon fontSize="small" />
